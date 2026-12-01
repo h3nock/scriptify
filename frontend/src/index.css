@@ -1,28 +1,187 @@
+@import "@fontsource-variable/geist";
+
+/*
+  Scriptify design tokens.
+  The handwriting is the only expressive element; the tool around it is
+  monochrome, precise and quiet. One 4px spacing grid, small radii, and
+  1px hairlines instead of shadows: structure comes from the grid.
+*/
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  color-scheme: light;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --raised: #ffffff;
+  --fill: #f2f2f2;
+  --fill-hover: #ebebeb;
+  --fill-active: #e3e3e3;
+  --line: #ebebeb;
+  --line-strong: #dedede;
+  --text: #0a0a0a;
+  --text-2: #666666;
+  --text-3: #8f8f8f;
+  --primary: #0a0a0a;
+  --primary-hover: #2b2b2b;
+  --on-primary: #ffffff;
+  --focus: #0070f3;
+  --focus-quiet: color-mix(in srgb, var(--text) 30%, transparent);
+  --focus-ring: 0 0 0 1px var(--panel), 0 0 0 3px color-mix(in srgb, var(--focus) 55%, transparent);
+  --success: #23a45e;
+  --warning: #d9930d;
+  --danger: #d1343e;
+  --danger-text: #b42530;
+  --danger-fill: #fdf0f0;
+  --mark-glyph: #ffffff;
+  --thumb: #ffffff;
+  --swatch-edge: rgb(0 0 0 / 0.1);
+
+  --artboard: #ffffff;
+  --artboard-alt: #f4f4f4;
+  --skeleton: #f0f0f0;
+  --skeleton-shine: #f9f9f9;
+  --shadow-artboard: none;
+  --shadow-raised: 0 0 0 1px #e2e2e2;
+  --shadow-composer-lift: 0 0 #0000;
+  --shadow-composer: 0 0 0 1px var(--line-strong), var(--shadow-composer-lift);
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* The composer's width; the artboard is never narrower, so the two line up. */
+  --column: 640px;
+}
+
+/* Dark tokens apply for the system dark scheme unless the visitor chose light,
+   and whenever they chose dark. Keep the two blocks identical. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0a0a0a;
+    --panel: #0a0a0a;
+    --raised: #111111;
+    --fill: #1a1a1a;
+    --fill-hover: #232323;
+    --fill-active: #2c2c2c;
+    --line: #1f1f1f;
+    --line-strong: #2e2e2e;
+    --text: #ededed;
+    --text-2: #a1a1a1;
+    --text-3: #737373;
+    --primary: #ededed;
+    --primary-hover: #ffffff;
+    --on-primary: #0a0a0a;
+    --focus: #3b8eff;
+    --focus-quiet: color-mix(in srgb, var(--text) 40%, transparent);
+    --danger: #f0606a;
+    --danger-text: #f5848c;
+    --danger-fill: #2a1416;
+    --mark-glyph: #0a0a0a;
+    --thumb: #1f1f1f;
+    --swatch-edge: rgb(255 255 255 / 0.18);
+    --artboard: #0a0a0a;
+    --artboard-alt: #141414;
+    --skeleton: #1a1a1a;
+    --skeleton-shine: #242424;
+    --shadow-artboard: none;
+    --shadow-raised: 0 0 0 1px #2e2e2e;
+    --shadow-composer-lift: 0 0 #0000;
+    --shadow-composer: 0 0 0 1px var(--line-strong), var(--shadow-composer-lift);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --panel: #0a0a0a;
+  --raised: #111111;
+  --fill: #1a1a1a;
+  --fill-hover: #232323;
+  --fill-active: #2c2c2c;
+  --line: #1f1f1f;
+  --line-strong: #2e2e2e;
+  --text: #ededed;
+  --text-2: #a1a1a1;
+  --text-3: #737373;
+  --primary: #ededed;
+  --primary-hover: #ffffff;
+  --on-primary: #0a0a0a;
+  --focus: #3b8eff;
+  --focus-quiet: color-mix(in srgb, var(--text) 40%, transparent);
+  --danger: #f0606a;
+  --danger-text: #f5848c;
+  --danger-fill: #2a1416;
+  --mark-glyph: #0a0a0a;
+  --thumb: #1f1f1f;
+  --swatch-edge: rgb(255 255 255 / 0.18);
+  --artboard: #0a0a0a;
+  --artboard-alt: #141414;
+  --skeleton: #1a1a1a;
+  --skeleton-shine: #242424;
+  --shadow-artboard: none;
+  --shadow-raised: 0 0 0 1px #2e2e2e;
+  --shadow-composer-lift: 0 0 #0000;
+  --shadow-composer: 0 0 0 1px var(--line-strong), var(--shadow-composer-lift);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.45;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-* {
-  box-sizing: border-box;
+button,
+input {
+  font: inherit;
+  color: inherit;
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  min-width: 320px;
-  min-height: 100vh;
+:focus-visible {
+  outline: none;
 }
 
-#root {
-  width: 100%;
-  min-height: 100vh;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

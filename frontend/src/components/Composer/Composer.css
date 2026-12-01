@@ -1,0 +1,145 @@
+/* Docked under the artboard: the line, its neatness and the action that writes it. */
+.composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  width: 100%;
+}
+
+/* A bordered box at the foot of the main cell. Focus darkens the one edge it
+   has instead of adding a halo, so it never reads as a double line. */
+.composer-box {
+  display: grid;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  transition: border-color 0.15s ease;
+}
+.composer-box:has(.composer-input:focus) {
+  border-color: var(--text-3);
+}
+/* Focus darkens the edge instead of adding colour: the field is focused from
+   the start, and the handwriting should stay the only thing that draws the eye. */
+.composer-box[data-invalid="true"],
+.composer-box[data-invalid="true"]:has(.composer-input:focus) {
+  border-color: var(--danger);
+}
+
+.composer-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 8px 0 16px;
+}
+.composer-input {
+  flex: 1;
+  /* No intrinsic width: an input otherwise insists on about 20 characters,
+     which can push the field wider than a phone. */
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-md);
+}
+.composer-input::placeholder {
+  color: var(--text-3);
+}
+.composer-input:read-only {
+  color: var(--text-2);
+}
+.composer-count {
+  flex: none;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.composer-action {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+}
+
+/* One line under the box. Its height is reserved so the dock never jumps. */
+.composer-status {
+  padding: 8px 16px 0;
+}
+/* Collapses when there's nothing to say, so the field sits centred in its row. */
+.composer-status:empty {
+  display: none;
+}
+/* A leading icon, then text that wraps under itself rather than under the icon. */
+.composer-status-line {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 8px;
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  line-height: 20px;
+  animation: composer-status-in 0.2s var(--ease-out);
+}
+.composer-status-line > svg,
+.composer-status-line > .spinner {
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+}
+.composer-status-line > .spinner {
+  width: 12px;
+  height: 12px;
+  margin: 4px 1px 0;
+}
+.composer-status-main {
+  color: var(--text);
+  font-weight: 500;
+}
+.composer-status-time {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.composer-status-note {
+  margin-left: 8px;
+}
+.composer-status-danger {
+  color: var(--danger-text);
+}
+.composer-retry {
+  margin: -4px 0 -4px 2px;
+  padding: 0 8px;
+  vertical-align: middle;
+  color: var(--text);
+}
+@keyframes composer-status-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 819px) {
+  .composer-line {
+    padding: 0 6px 0 14px;
+  }
+  .composer-status {
+    padding: 8px 14px 0;
+  }
+}
+
+/* iOS zooms into inputs under 16px; touch screens get the larger size. */
+@media (pointer: coarse) {
+  .composer-input {
+    font-size: 16px;
+  }
+  .composer-line {
+    height: 56px;
+  }
+  .composer-action {
+    height: 40px;
+  }
+}

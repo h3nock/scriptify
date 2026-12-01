@@ -1,114 +1,77 @@
-export interface HandwritingRequest {
-  text: string;
-  bias: number;
-}
+import type { RawStrokes } from "../ink/handwriting";
 
-export interface HandwritingResponse {
-  success: boolean;
-  strokes: number[][];
-  message?: string;
-}
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || "https://h3nock-scriptify-api.hf.space"
+).replace(/\/+$/, "");
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "https://h3nock-scriptify-api.hf.space/";
-const DEFAULT_TIMEOUT = 180000;
+/** The demo runs on one shared CPU; give a cold start plenty of room. */
+const REQUEST_TIMEOUT_MS = 180_000;
 
-class ApiError extends Error {
-  status?: number;
-
-  constructor(message: string, status?: number) {
+/** A failed generation, with a message written for the person waiting on it. */
+export class GenerationError extends Error {
+  constructor(message: string) {
     super(message);
-    this.name = "ApiError";
-    this.status = status;
+    this.name = "GenerationError";
   }
 }
 
-const createFetchWithTimeout = (timeoutMs: number = DEFAULT_TIMEOUT) => {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+function messageForStatus(status: number): string {
+  if (status === 422) return "The server couldn’t read that line. Try different wording.";
+  if (status === 503) return "The writing server is starting up or busy. Try again in a minute.";
+  if (status >= 500) return "The writing server hit an error. Try again in a moment.";
+  return "The writing server turned the request down. Try again in a moment.";
+}
 
-  return {
-    fetch: (url: string, options: RequestInit = {}) =>
-      fetch(url, { ...options, signal: controller.signal }),
-    cleanup: () => clearTimeout(timeoutId),
-  };
-};
-
-const getErrorMessage = (error: unknown, status?: number): string => {
-  if (status) {
-    const statusMessages: Record<number, string> = {
-      404: "Service not found. Please try again later.",
-      500: "Service error. Please try again in a moment.",
-      503: "Service temporarily unavailable. Please try again later.",
-    };
-    return statusMessages[status] || "Request failed. Please try again.";
-  }
-
-  if (error instanceof Error) {
-    if (error.name === "AbortError") {
-      return "Request timed out. The server may be slow or unavailable.";
-    }
-    if (error.name === "TypeError" || error.message.includes("NetworkError")) {
-      return "Unable to connect. Please try again later.";
-    }
-  }
-
-  return "An unexpected error occurred. Please try again.";
-};
-
-export const generateHandwriting = async (
+/**
+ * Asks the model to write `text`. Rejects with a GenerationError on failure,
+ * or with an AbortError if `signal` is aborted by the caller.
+ */
+export async function generateHandwriting(
   text: string,
-  bias: number = 2
-): Promise<HandwritingResponse> => {
-  const { fetch: fetchWithTimeout, cleanup } = createFetchWithTimeout();
+  bias: number,
+  signal: AbortSignal,
+): Promise<RawStrokes> {
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), REQUEST_TIMEOUT_MS);
+  const abort = () => timeout.abort();
+  signal.addEventListener("abort", abort);
 
   try {
-    const response = await fetchWithTimeout(`${API_BASE_URL}/generate`, {
+    const response = await fetch(`${API_BASE_URL}/generate`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({
-        text: text.trim(),
-        bias,
-      }),
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ text, bias }),
+      signal: timeout.signal,
     });
+    if (!response.ok) throw new GenerationError(messageForStatus(response.status));
 
-    cleanup();
-
-    if (!response.ok) {
-      throw new ApiError(
-        getErrorMessage(null, response.status),
-        response.status
-      );
+    const data: { strokes?: RawStrokes } = await response.json();
+    if (!Array.isArray(data.strokes) || data.strokes.length === 0) {
+      throw new GenerationError("The pen came back without any strokes. Try again.");
     }
-
-    const data = await response.json();
-
-    return {
-      success: true,
-      strokes: data.strokes,
-      message: data.message,
-    };
+    return data.strokes;
   } catch (error) {
-    cleanup();
-    console.error("API Error:", error);
-    throw new ApiError(getErrorMessage(error));
+    if (error instanceof GenerationError) throw error;
+    if (signal.aborted) throw error;
+    if (timeout.signal.aborted) {
+      throw new GenerationError("The writing server didn’t answer within 3 minutes. Try again in a moment.");
+    }
+    throw new GenerationError("Couldn’t reach the writing server. Check your connection, then try again.");
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", abort);
   }
-};
+}
 
-export const checkAPIHealth = async (): Promise<boolean> => {
+/**
+ * Reports whether the server answers its health check. Called on load, which
+ * also wakes a sleeping server while the visitor is still typing.
+ */
+export async function checkServerHealth(): Promise<boolean> {
   try {
-    const response = await fetch(`${API_BASE_URL}/health`, {
-      method: "GET",
-      headers: {
-        accept: "application/json",
-      },
-    });
+    const response = await fetch(`${API_BASE_URL}/health`, { headers: { Accept: "application/json" } });
     return response.ok;
-  } catch (error) {
-    console.error("Health check failed:", error);
+  } catch {
     return false;
   }
-};
+}
