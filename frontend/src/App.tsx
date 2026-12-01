@@ -217,8 +217,8 @@ export default function App() {
         <footer className="frame-note">
           <p>
             I’m hosting this demo on a small, shared server with a single vCPU,
-            so writing can be slow. Lines are limited to {MAX_CHARS} characters
-            for the same reason.
+            so generation can be slow. Lines are limited to {MAX_CHARS}{" "}
+            characters for the same reason.
           </p>
         </footer>
         <span className="frame-cross frame-cross-bl" aria-hidden="true" />
