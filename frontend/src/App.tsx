@@ -1,214 +1,229 @@
-import { useState, useEffect } from "react";
-import TextInput from "./components/TextInput/TextInput";
-import GenerateButton from "./components/GenerateButton/GenerateButton";
-import ErrorMessage from "./components/ErrorMessage/ErrorMessage";
-import HandwritingCanvas from "./components/HandwritingCanvas/HandwritingCanvas";
-import Slider from "./components/Slider/Slider";
-import { useHandwritingAPI } from "./hooks/useHandwritingAPI";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Artboard from "./components/Artboard/Artboard";
+import Composer from "./components/Composer/Composer";
+import Inspector from "./components/Inspector/Inspector";
+import { Segmented } from "./components/ui/controls";
+import {
+  GitHubIcon,
+  Mark,
+  MoonIcon,
+  SunIcon,
+  SystemIcon,
+} from "./components/ui/icons";
+import {
+  useGeneration,
+  useIsSlow,
+  type GenerationRequest,
+} from "./hooks/useGeneration";
+import {
+  INKS,
+  NATURAL_MS_PER_POINT,
+  PEN_WIDTHS,
+  useSettings,
+  wetInk,
+} from "./hooks/useSettings";
+import { useTheme, type ThemePreference } from "./hooks/useTheme";
+import { MAX_CHARS } from "./ink/alphabet";
+import type { HandwritingLayout, RawStrokes } from "./ink/handwriting";
+import {
+  downloadBlob,
+  fileStem,
+  handwritingPng,
+  handwritingSvg,
+} from "./ink/export";
+import { checkServerHealth } from "./services/api";
+import { DEFAULT_WRITING, type Writing } from "./writing";
 import "./App.css";
 
-function App() {
-  const [inputText, setInputText] = useState("");
-  const [bias, setBias] = useState(2); // default style value
-  const [animationSpeed, setAnimationSpeed] = useState(20); // default speed: 20ms
-  const [strokeWidth, setStrokeWidth] = useState(4); // default stroke width: 4
-  const [showSettings, setShowSettings] = useState(false);
+/** A warm server answers in about a second; only a longer wait gets a waiting state. */
+const SLOW_AFTER_MS = 1500;
 
-  // temporary state for settings popup
-  const [tempBias, setTempBias] = useState(bias);
-  const [tempAnimationSpeed, setTempAnimationSpeed] = useState(animationSpeed);
-  const [tempStrokeWidth, setTempStrokeWidth] = useState(strokeWidth);
+export default function App() {
+  const { settings, update } = useSettings();
+  const { preference, setPreference, theme } = useTheme();
+  const [writing, setWriting] = useState<Writing>(DEFAULT_WRITING);
+  const [text, setText] = useState(DEFAULT_WRITING.text);
+  const composerInput = useRef<HTMLInputElement>(null);
+  // Bumping this writes the current line again from its first stroke.
+  const [playToken, setPlayToken] = useState(0);
+  const shownLayout = useRef<{ layout: HandwritingLayout; nib: number } | null>(
+    null,
+  );
 
-  const { generate, isLoading, error, strokes, clearError } =
-    useHandwritingAPI();
+  const onWritten = useCallback(
+    (request: GenerationRequest, strokes: RawStrokes) => {
+      setWriting({ text: request.text, bias: request.bias, strokes });
+      setPlayToken((n) => n + 1);
+    },
+    [],
+  );
+  const {
+    state: generation,
+    generate: request,
+    cancel,
+  } = useGeneration(onWritten);
+  const waiting = generation.status === "waiting";
+  const slow = useIsSlow(waiting ? generation.startedAt : null, SLOW_AFTER_MS);
+  // The placeholder only appears for a slow line; a quick one replaces the old writing directly.
+  const pending = waiting && slow ? generation.request.text : null;
 
-  // keyboard shortcuts for settings popup
+  const generate = useCallback(() => {
+    const line = text.trim();
+    if (line) request({ text: line, bias: settings.neatness });
+  }, [text, settings.neatness, request]);
+
+  const retry = useCallback(() => {
+    if (generation.status === "failed") request(generation.request);
+  }, [generation, request]);
+
+  const replay = useCallback(() => setPlayToken((n) => n + 1), []);
+
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && showSettings) {
-        closeSettings();
-      }
+    // The example writes itself on load, so the page opens showing what it does.
+    replay();
+    // A free hosted server sleeps when idle; asking after its health wakes it
+    // while the visitor is still typing.
+    void checkServerHealth();
+  }, [replay]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const typing =
+        event.target instanceof HTMLInputElement &&
+        event.target.type !== "range";
+      if (event.key === "Escape" && waiting) cancel();
+      else if (
+        !typing &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        event.key.toLowerCase() === "r"
+      )
+        replay();
     };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [waiting, cancel, replay]);
 
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [showSettings]);
+  const onLayout = useCallback((layout: HandwritingLayout, nib: number) => {
+    shownLayout.current = { layout, nib };
+  }, []);
 
-  const handleTextChange = (text: string) => {
-    setInputText(text);
-    if (error) clearError(); // clear error when user starts typing
-  };
+  const download = useCallback(
+    async (format: "png" | "svg") => {
+      const shown = shownLayout.current;
+      if (!shown) return;
+      // On paper the download matches the artboard in the current theme. A
+      // transparent one always takes the light-paper ink, so it reads when placed
+      // on an ordinary white page even if it was saved from the dark theme.
+      const onPaper = settings.background === "paper";
+      const ink = INKS[settings.ink][onPaper ? theme : "light"];
+      const paper = onPaper
+        ? getComputedStyle(document.documentElement)
+            .getPropertyValue("--artboard")
+            .trim()
+        : null;
+      const name = fileStem(writing.text);
+      if (format === "svg") {
+        const svg = handwritingSvg(shown.layout, shown.nib, ink, paper);
+        downloadBlob(new Blob([svg], { type: "image/svg+xml" }), `${name}.svg`);
+      } else {
+        downloadBlob(
+          await handwritingPng(shown.layout, shown.nib, ink, paper),
+          `${name}.png`,
+        );
+      }
+    },
+    [writing.text, settings.ink, settings.background, theme],
+  );
 
-  // Style label function 
-  const getStyleLabel = (value: number) => {
-    if (value <= 1) return "Natural";
-    if (value < 2) return "Balanced";
-    return "Clean";
-  };
-
-  // Speed label function 
-  const getSpeedLabel = (value: number) => {
-    if (value >= 25) return "Slow";
-    if (value >= 15) return "Normal";
-    return "Fast";
-  };
-
-  // Stroke width label function
-  const getStrokeWidthLabel = (value: number) => {
-    if (value <= 2.5) return "Thin";
-    if (value <= 4) return "Normal";
-    if (value <= 7) return "Medium";
-    return "Thick";
-  };
-
-  const openSettings = () => {
-    setTempBias(bias);
-    setTempAnimationSpeed(animationSpeed);
-    setTempStrokeWidth(strokeWidth);
-    setShowSettings(true);
-  };
-
-  const closeSettings = () => {
-    setShowSettings(false);
-  };
-
-  const saveSettings = () => {
-    setBias(tempBias);
-    setAnimationSpeed(tempAnimationSpeed);
-    setStrokeWidth(tempStrokeWidth);
-    setShowSettings(false);
-  };
-
-  const handleGenerate = async () => {
-    if (inputText.trim().length === 0) return;
-
-    await generate(inputText, bias);
-  };
+  const ink = INKS[settings.ink][theme];
 
   return (
     <div className="app">
-      {/* Header */}
-      <header className="app-header">
-        <div className="header-content">
-          <h1>Scriptify</h1>
-          <div className="header-controls">
-            <button
-              className={`settings-toggle ${showSettings ? "active" : ""}`}
-              onClick={openSettings}
-              aria-label="Toggle settings"
+      <div className="frame">
+        <span className="frame-cross frame-cross-tl" aria-hidden="true" />
+        <span className="frame-cross frame-cross-tr" aria-hidden="true" />
+        <header className="topbar">
+          <a className="brand" href="/" aria-label="Scriptify home">
+            <Mark />
+            <span>Scriptify</span>
+          </a>
+          <div className="topbar-end">
+            <Segmented<ThemePreference>
+              label="Theme"
+              size="sm"
+              value={preference}
+              onChange={setPreference}
+              options={[
+                {
+                  value: "system",
+                  label: <SystemIcon />,
+                  name: "System theme",
+                },
+                { value: "light", label: <SunIcon />, name: "Light theme" },
+                { value: "dark", label: <MoonIcon />, name: "Dark theme" },
+              ]}
+            />
+            <a
+              className="btn btn-ghost btn-md btn-icon"
+              href="https://github.com/h3nock/scriptify"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Source on GitHub"
+              title="Source on GitHub"
             >
-              ⚙
-            </button>
+              <GitHubIcon />
+            </a>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Settings Popup */}
-      {showSettings && (
-        <>
-          <div className="settings-backdrop" onClick={closeSettings} />
-          <div className="settings-popup">
-            <div className="settings-popup-header">
-              <h3>Settings</h3>
-              <button
-                className="close-button"
-                onClick={closeSettings}
-                aria-label="Close settings"
-              >
-                ×
-              </button>
-            </div>
-            <div className="settings-popup-content">
-              <Slider
-                label="Style"
-                value={tempBias}
-                min={0.5}
-                max={6}
-                step={0.1}
-                onChange={setTempBias}
-                getLabel={getStyleLabel}
-                leftLabel="Natural"
-                rightLabel="Clean"
-                disabled={isLoading}
+        <main className="workspace">
+          <div className="workbench">
+            <Artboard
+              writing={writing}
+              pending={pending}
+              nibRatio={PEN_WIDTHS[settings.pen].ratio}
+              ink={ink}
+              wet={wetInk(ink, theme)}
+              msPerPoint={NATURAL_MS_PER_POINT / settings.speed}
+              background={settings.background}
+              playToken={playToken}
+              onReplay={replay}
+              onLayout={onLayout}
+            />
+            <div className="composer-dock">
+              <Composer
+                inputRef={composerInput}
+                text={text}
+                onTextChange={setText}
+                generation={generation}
+                slow={slow}
+                onGenerate={generate}
+                onRetry={retry}
+                onCancel={cancel}
               />
-
-              <Slider
-                label="Speed"
-                value={tempAnimationSpeed}
-                min={1}
-                max={40}
-                step={1}
-                onChange={setTempAnimationSpeed}
-                getLabel={getSpeedLabel}
-                leftLabel="Slow"
-                rightLabel="Fast"
-                disabled={isLoading}
-                inverted={true}
-              />
-
-              <Slider
-                label="Stroke Width"
-                value={tempStrokeWidth}
-                min={1}
-                max={10}
-                step={0.1}
-                onChange={setTempStrokeWidth}
-                getLabel={getStrokeWidthLabel}
-                leftLabel="Thin"
-                rightLabel="Thick"
-                disabled={isLoading}
-              />
-
-              <div className="settings-popup-actions">
-                <button className="cancel-button" onClick={closeSettings}>
-                  Cancel
-                </button>
-                <button className="save-button" onClick={saveSettings}>
-                  Save Changes
-                </button>
-              </div>
             </div>
           </div>
-        </>
-      )}
-
-      <main className="chat-container">
-        {/* Canvas Area */}
-        <div className="canvas-area">
-          <HandwritingCanvas
-            strokes={strokes}
-            animationSpeed={animationSpeed}
-            strokeColor="#1a1a1a"
-            strokeWidth={strokeWidth}
-            canvasWidth={850}
-            canvasHeight={400}
-            showControls={strokes.length > 0}
+          <Inspector
+            settings={settings}
+            theme={theme}
+            onSetting={update}
+            shownNeatness={writing.bias}
+            onDownload={download}
+            downloadDisabled={pending !== null}
           />
-        </div>
-
-        {/* Input Area */}
-        <div className="input-area">
-          {error && <ErrorMessage message={error} />}
-
-          <div className="input-container">
-            <TextInput
-              onTextChange={handleTextChange}
-              onEnterPress={handleGenerate}
-              hasError={!!error}
-              disabled={isLoading}
-              maxLength={30}
-              placeholder="Type your message..."
-            />
-            <GenerateButton
-              onClick={handleGenerate}
-              disabled={inputText.trim().length === 0 || isLoading}
-              isLoading={isLoading}
-            />
-          </div>
-        </div>
-      </main>
+        </main>
+        <footer className="frame-note">
+          <p>
+            I’m hosting this demo on a small, shared server with a single vCPU,
+            so writing can be slow. Lines are limited to {MAX_CHARS} characters
+            for the same reason.
+          </p>
+        </footer>
+        <span className="frame-cross frame-cross-bl" aria-hidden="true" />
+        <span className="frame-cross frame-cross-br" aria-hidden="true" />
+      </div>
     </div>
   );
 }
-
-export default App;

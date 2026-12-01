@@ -3,17 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Scriptify - Transform your text into handwritten notes with AI-powered handwriting generation" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcfc" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121214" />
+    <meta name="description" content="Scriptify turns text into realistic handwriting, written stroke by stroke by a neural network. Export as PNG or SVG." />
     <meta name="keywords" content="handwriting, AI, text to handwriting, scriptify, handwritten notes" />
     <meta name="author" content="Scriptify" />
-    <meta property="og:title" content="Scriptify - AI Handwriting Generator" />
-    <meta property="og:description" content="Transform your text into handwritten notes with AI-powered handwriting generation" />
+    <meta property="og:title" content="Scriptify: text to handwriting" />
+    <meta property="og:description" content="Realistic handwriting, written stroke by stroke by a neural network." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Scriptify - AI Handwriting Generator" />
-    <meta name="twitter:description" content="Transform your text into  handwritten notes with AI-powered handwriting generation" />
-    <title>Scriptify - AI Handwriting Generator</title>
+    <meta name="twitter:title" content="Scriptify: text to handwriting" />
+    <meta name="twitter:description" content="Realistic handwriting, written stroke by stroke by a neural network." />
+    <title>Scriptify</title>
+    <script>
+      // Apply a saved theme before first paint (see src/hooks/useTheme.ts).
+      try {
+        var theme = localStorage.getItem("scriptify.theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

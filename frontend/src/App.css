@@ -1,337 +1,164 @@
-/* Modern Clean Interface */
-:root {
-  --primary-color: #111827;
-  --secondary-color: #6b7280;
-  --accent-color: #3b82f6;
-  --background-color: #f9fafb;
-  --surface-color: #ffffff;
-  --border-color: #e5e7eb;
-  --text-primary: #111827;
-  --text-secondary: #4b5563;
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  --radius-lg: 1rem;
-  --radius-md: 0.75rem;
-  --radius-sm: 0.5rem;
-}
-
+/*
+  The page is one framed product surface on a hairline grid: header, the
+  writing over the field that feeds it, the settings column, and the note.
+  Rows and columns are separated by 1px rules; crosshairs mark the frame's
+  corners. Nothing floats and nothing casts a shadow.
+*/
 .app {
-  min-height: 100vh;
-  background-color: var(--background-color);
-  display: flex;
-  flex-direction: column;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-  color: var(--text-primary);
+  --app-gutter: clamp(12px, 3vh, 32px);
+  min-height: 100%;
+  padding: var(--app-gutter);
+  background: var(--bg);
 }
 
-/* Header */
-.app-header {
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.03);
-  padding: 1rem 0;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.header-content {
-  max-width: 1000px;
+.frame {
+  position: relative;
+  display: grid;
+  grid-template-rows: 56px minmax(0, 1fr) auto;
+  width: min(100%, 1240px);
+  height: calc(100dvh - var(--app-gutter) * 2);
+  min-height: 560px;
   margin: 0 auto;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.frame-cross {
+  position: absolute;
+  z-index: 1;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+}
+.frame-cross::before,
+.frame-cross::after {
+  content: "";
+  position: absolute;
+  background: var(--text-3);
+}
+.frame-cross::before {
+  left: 5px;
+  width: 1px;
+  height: 11px;
+}
+.frame-cross::after {
+  top: 5px;
+  width: 11px;
+  height: 1px;
+}
+.frame-cross-tl {
+  top: -6px;
+  left: -6px;
+}
+.frame-cross-tr {
+  top: -6px;
+  right: -6px;
+}
+.frame-cross-bl {
+  bottom: -6px;
+  left: -6px;
+}
+.frame-cross-br {
+  bottom: -6px;
+  right: -6px;
+}
+
+.topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 2rem;
+  gap: 16px;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--line);
 }
-
-.app-header h1 {
-  font-size: 1.25rem;
-  margin: 0;
-  font-weight: 700;
-  color: var(--text-primary);
-  letter-spacing: -0.02em;
-}
-
-.header-controls {
-  display: flex;
+.brand {
+  display: inline-flex;
   align-items: center;
-  gap: 1rem;
-}
-
-.settings-toggle {
-  background: transparent;
-  border: none;
-  border-radius: 50%;
-  color: var(--text-secondary);
-  padding: 0;
-  cursor: pointer;
-  font-size: 1.25rem;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin-right: -1rem;
-}
-
-.settings-toggle:hover {
-  background: rgba(0, 0, 0, 0.05);
-  color: var(--text-primary);
-  transform: rotate(15deg);
-}
-
-.settings-toggle.active {
-  background: var(--primary-color);
-  color: white;
-}
-
-/* Main Container */
-.chat-container {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  max-width: 1000px;
-  margin: 0 auto;
-  width: 100%;
-  padding: 2rem;
-  gap: 3rem;
-}
-
-/* Canvas Area */
-.canvas-area {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 450px;
-  padding: 1.5rem;
-  background: transparent;
-  border-radius: var(--radius-lg);
-  border: 2px dashed var(--border-color);
-  box-shadow: none;
-  transition: border-color 0.3s ease;
-}
-
-
-
-/* Settings Popup - Glassmorphism */
-.settings-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  z-index: 1000;
-  animation: fadeIn 0.2s ease-out;
-}
-
-.settings-popup {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: var(--surface-color);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-lg);
-  z-index: 1001;
-  min-width: 400px;
-  max-width: 90vw;
-  overflow: hidden;
-  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -48%) scale(0.96);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
-
-.settings-popup-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--border-color);
-  background: rgba(255, 255, 255, 0.5);
-}
-
-.settings-popup-header h3 {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.close-button {
-  background: transparent;
-  border: none;
-  font-size: 1.25rem;
-  color: var(--text-secondary);
-  cursor: pointer;
-  padding: 0;
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  gap: 10px;
+  margin-left: -4px;
+  padding: 4px;
   border-radius: var(--radius-sm);
-  transition: all 0.2s ease;
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
 }
-
-.close-button:hover {
-  background: var(--background-color);
-  color: var(--text-primary);
+.brand:focus-visible,
+.topbar .btn:focus-visible {
+  box-shadow: var(--focus-ring);
 }
-
-.settings-popup-content {
-  padding: 1.5rem;
+.topbar-end {
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+  align-items: center;
+  gap: 8px;
 }
 
-.settings-popup-actions {
-  display: flex;
-  gap: 0.75rem;
-  justify-content: flex-end;
-  margin-top: 0.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--border-color);
+/* Two full-height columns, as in other generate-and-export tools: the main
+   cell holds the writing and, at its foot, the field that feeds it; the
+   settings panel runs the whole height beside it, export included. One
+   vertical rule; the field is a bordered box, not a row of the grid. */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  min-height: 0;
+}
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+.composer-dock {
+  padding: 0 20px 20px;
 }
 
-.cancel-button,
-.save-button {
-  padding: 0.625rem 1.25rem;
-  border-radius: var(--radius-md);
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border: none;
+.frame-note {
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+}
+/* The row spans the frame; the text keeps a readable measure. */
+.frame-note p {
+  max-width: 82ch;
+  margin: 0;
+  text-wrap: pretty;
 }
 
-.cancel-button {
-  background: transparent;
-  color: var(--text-secondary);
-}
-
-.cancel-button:hover {
-  background: var(--background-color);
-  color: var(--text-primary);
-}
-
-.save-button {
-  background: var(--primary-color);
-  color: white;
-  box-shadow: var(--shadow-sm);
-}
-
-.save-button:hover {
-  background: black;
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-}
-
-.save-button:active {
-  transform: translateY(0);
-}
-
-/* Input Area */
-.input-area {
-  background: transparent;
-  padding: 0;
-  border: none;
-  box-shadow: none;
-}
-
-.input-container {
-  display: flex;
-  gap: 1rem;
-  align-items: stretch;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .app-header {
-    padding: 0.75rem 0;
+@media (max-width: 1023px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 272px;
   }
+}
 
-  .header-content {
-    padding: 0 1rem;
+/* Phones, and any screen too short for a fixed frame, scroll as one column. */
+@media (max-width: 819px), (max-height: 519px) {
+  .app {
+    padding: 12px;
   }
-
-  .chat-container {
-    padding: 1.5rem 1rem;
-    gap: 1.5rem;
+  .frame {
+    grid-template-rows: 56px auto auto;
+    height: auto;
+    min-height: 0;
   }
-
-  .canvas-area {
-    padding: 1rem;
-    min-height: 300px;
-    border-radius: var(--radius-md);
+  .topbar {
+    padding: 0 8px 0 14px;
   }
-
-  .input-container {
+  .workspace {
+    display: flex;
     flex-direction: column;
-    gap: 0.75rem;
   }
-
-  .settings-popup {
-    min-width: 300px;
-    margin: 1rem;
-    width: calc(100% - 2rem);
+  .workspace > .inspector {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    overflow: visible;
   }
-
-  .settings-popup-content {
-    padding: 1.25rem;
-    gap: 1.25rem;
+  .composer-dock {
+    padding: 0 12px 12px;
   }
-
-  .cancel-button,
-  .save-button {
-    width: 100%;
-    padding: 0.75rem;
-  }
-
-  .settings-popup-actions {
-    flex-direction: column-reverse;
-    gap: 0.5rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .header-content {
-    padding: 0 1rem;
-  }
-
-  .chat-container {
-    padding: 1rem;
-  }
-
-  .canvas-area {
-    padding: 0.75rem;
+  .frame-note {
+    padding: 14px;
   }
 }

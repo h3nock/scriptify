@@ -1,0 +1,97 @@
+/* The writing's cell. The cell is the paper: no card, no shadow. */
+.stage {
+  --pitch: 96px;
+  --art-pad: 32px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 40px 32px 48px;
+  background: var(--artboard);
+}
+@media (max-width: 1179px) {
+  .stage {
+    --pitch: 80px;
+  }
+}
+@media (max-width: 819px), (max-height: 519px) {
+  .stage {
+    --pitch: 58px;
+    --art-pad: 12px;
+    --art-fill: 1;
+    padding: 28px 12px 44px;
+    place-items: stretch;
+  }
+}
+
+.artboard-figure {
+  margin: 0;
+  display: grid;
+  max-width: 100%;
+}
+
+/* Example tag and Replay sit on the cell's bottom edge, clear of the writing. */
+.artboard-meta {
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+.artboard-replay {
+  flex: none;
+  margin-left: auto;
+}
+
+
+.artboard {
+  position: relative;
+  display: grid;
+  place-items: center;
+  max-width: 100%;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  transition:
+    width 0.38s var(--ease-out),
+    height 0.38s var(--ease-out);
+}
+.artboard[data-background="transparent"] {
+  background: repeating-conic-gradient(var(--artboard-alt) 0 25%, var(--artboard) 0 50%) 0 0 / 12px 12px;
+}
+
+.artboard-ink {
+  display: block;
+  transition: opacity 0.25s ease;
+}
+.artboard[data-pending="true"] .artboard-ink {
+  opacity: 0;
+}
+
+.artboard-skeleton {
+  position: absolute;
+  inset: var(--art-pad);
+  display: grid;
+  align-content: center;
+  gap: calc(var(--pitch) * 0.45);
+}
+.artboard-skeleton span {
+  display: block;
+  height: calc(var(--pitch) * 0.2);
+  max-width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--skeleton) 0%, var(--skeleton-shine) 40%, var(--skeleton) 80%) 0 0 / 300% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}

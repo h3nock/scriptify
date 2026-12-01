@@ -1,0 +1,111 @@
+.inspector {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+
+.inspector-section {
+  display: grid;
+  gap: 12px;
+  padding: 14px 20px 16px;
+  border-bottom: 1px solid var(--line);
+}
+/* The column's own edge ends the last section; a rule there would dangle
+   (desktop) or double the note's rule (phone). */
+.inspector-section:last-child {
+  border-bottom: 0;
+}
+.inspector-section-head {
+  margin: -2px 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+.field-value {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+.scale-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -2px;
+  color: var(--text-3);
+  font-size: 11px;
+}
+.swatches {
+  display: flex;
+  gap: 10px;
+  padding: 2px;
+}
+.swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: currentColor;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--swatch-edge);
+  transition: box-shadow 0.15s ease;
+}
+.swatch[aria-checked="true"] {
+  box-shadow:
+    inset 0 0 0 1px var(--swatch-edge),
+    0 0 0 2px var(--panel),
+    0 0 0 3.5px var(--text);
+}
+.swatch:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--focus);
+}
+@media (pointer: coarse) {
+  .swatches {
+    gap: 14px;
+  }
+  .swatch {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+
+
+.export-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Short laptop screens: a slightly tighter rhythm keeps every setting in view. */
+@media (max-height: 760px) and (min-width: 820px) {
+  .inspector-section {
+    gap: 10px;
+    padding: 12px 20px 14px;
+  }
+  .field {
+    gap: 6px;
+  }
+}
