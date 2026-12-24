@@ -4,15 +4,20 @@
   margin: 0 auto;
 }
 
-/* Messages float over the page, so nothing moves when one appears. */
+/* Messages float below the card, so nothing moves when one appears. */
 .status {
   position: absolute;
-  bottom: calc(100% + 12px);
+  top: calc(100% + 12px);
   left: 0;
   right: 0;
   display: flex;
   justify-content: center;
   pointer-events: none;
+}
+/* An open menu takes that place, so a message moves above the card. */
+.composer:has(.popover-panel:not([data-side="above"])) .status {
+  top: auto;
+  bottom: calc(100% + 12px);
 }
 .status p {
   display: flex;
@@ -309,6 +314,10 @@
     width: auto;
     margin: 0;
   }
+  .preview {
+    height: 84px;
+    padding: 12px;
+  }
   .nibs-inline {
     display: none;
   }
@@ -325,12 +334,26 @@
     height: 40px;
   }
 }
-@media (max-width: 374px) {
+@media (max-width: 389px) {
   .tools .rule {
-    margin: 0 4px;
-  }
-  .speed {
     display: none;
+  }
+}
+@media (max-width: 374px) {
+  .speed,
+  .neatness > .icon-button svg:not(.handwriting) {
+    display: none;
+  }
+  .neatness > .icon-button {
+    grid-template-columns: 1fr;
+    width: 53px;
+  }
+}
+
+@media (max-height: 520px) {
+  .preview {
+    height: 72px;
+    padding: 10px;
   }
 }
 

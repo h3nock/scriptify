@@ -3,6 +3,7 @@ import Composer from "./components/Composer/Composer";
 import Stage, { type Performance } from "./components/Stage/Stage";
 import { GitHubIcon, Mark, MoonIcon, SunIcon } from "./components/ui/icons";
 import { Tooltips } from "./components/ui/Tooltips";
+import { useAppHeight } from "./hooks/useAppHeight";
 import { useElementSize } from "./hooks/useElementSize";
 import { useGeneration, useIsSlow, type GenerationRequest } from "./hooks/useGeneration";
 import { exportColors, INKS, PAPER, PEN_WIDTHS, useSettings, type Settings } from "./hooks/useSettings";
@@ -23,13 +24,16 @@ const NEATNESS_SETTLE_MS = 300;
 
 /** The share of the stage the writing may fill; narrow screens can't spare the margins. */
 const fillWidth = (stage: number) => (stage < 700 ? 0.98 : 0.84);
-const FILL_HEIGHT = 0.8;
+
+/** Space between the writing and the card: the same whatever the writing, and a little tighter on short screens. */
+const gapBelow = (stage: number) => Math.min(64, Math.max(28, stage * 0.18));
 
 const takeKey = ({ text, neatness }: GenerationRequest) => `${neatness}:${text}`;
 
 export default function App() {
   const { settings, update } = useSettings();
   const { theme, toggle } = useTheme();
+  useAppHeight();
   const [text, setText] = useState("");
   const [writing, setWriting] = useState<Writing>(DEFAULT_WRITING);
   const [performance, setPerformance] = useState<Performance>({ fade: false });
@@ -95,7 +99,9 @@ export default function App() {
   const stage = useRef<HTMLElement>(null);
   const size = useElementSize(stage);
   const layout = useMemo(
-    () => size && layoutHandwriting(writing.strokes, size.width * fillWidth(size.width), size.height * FILL_HEIGHT),
+    () =>
+      size &&
+      layoutHandwriting(writing.strokes, size.width * fillWidth(size.width), size.height - gapBelow(size.height)),
     [writing, size],
   );
   const strokes = useMemo(() => layout && inkHandwriting(layout, PEN_WIDTHS[settings.pen].ratio), [layout, settings.pen]);
@@ -146,10 +152,11 @@ export default function App() {
       </header>
 
       <main ref={stage}>
-        {size && strokes && (
+        {size && layout && strokes && (
           <Stage
             text={writing.text}
             size={size}
+            middle={size.height - gapBelow(size.height) - layout.bounds.height / 2}
             strokes={strokes}
             colors={colors}
             speed={settings.speed}

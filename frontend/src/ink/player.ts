@@ -61,14 +61,14 @@ export class InkPlayer {
     this.ctx = canvas.getContext("2d")!;
   }
 
-  /** Sizes the canvas to a CSS box. 0,0 is its centre. */
-  resize(width: number, height: number) {
+  /** Sizes the canvas to a CSS box. The writing's 0,0 is centred across it, `middle` px from the top. */
+  resize(width: number, height: number, middle: number) {
     const ratio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1);
     for (const canvas of [this.canvas, this.dry]) {
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       const ctx = canvas.getContext("2d")!;
-      ctx.setTransform(ratio, 0, 0, ratio, canvas.width / 2, canvas.height / 2);
+      ctx.setTransform(ratio, 0, 0, ratio, canvas.width / 2, middle * ratio);
       ctx.lineCap = "round";
     }
     this.fading = null;

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 interface PopoverProps {
   /** Names the button and the panel it opens. */
@@ -10,12 +10,24 @@ interface PopoverProps {
   children: ReactNode;
 }
 
-/** A button that opens a small panel above it. Escape, or a press anywhere else, closes it. */
+/** Least space to leave around an open panel, in CSS pixels. */
+const MARGIN = 8;
+
+/** A button that opens a small panel below the card, or above it where only that has room. Escape, or a press anywhere else, closes it. */
 export function Popover({ label, tip, className, trigger, children }: PopoverProps) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const panelId = useId();
+
+  useLayoutEffect(() => {
+    if (!open || !panel.current) return;
+    const card = panel.current.offsetParent!.getBoundingClientRect();
+    const needed = panel.current.offsetHeight + MARGIN * 2;
+    const below = (window.visualViewport?.height ?? window.innerHeight) - card.bottom;
+    panel.current.dataset.side = below >= needed || below >= card.top ? "below" : "above";
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -52,7 +64,7 @@ export function Popover({ label, tip, className, trigger, children }: PopoverPro
         {trigger}
       </button>
       {open && (
-        <div id={panelId} className="popover-panel" role="group" aria-label={label}>
+        <div ref={panel} id={panelId} className="popover-panel" role="group" aria-label={label}>
           {children}
         </div>
       )}

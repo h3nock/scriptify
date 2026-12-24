@@ -13,6 +13,8 @@ export interface Performance {
 interface StageProps {
   text: string;
   size: Size;
+  /** Height at which the middle of the writing sits, from the top of the stage. */
+  middle: number;
   strokes: InkPoint[][];
   colors: InkColors;
   speed: number;
@@ -22,7 +24,7 @@ interface StageProps {
 }
 
 /** The handwriting, writing itself across the page. */
-export default function Stage({ text, size, strokes, colors, speed, performance, waiting }: StageProps) {
+export default function Stage({ text, size, middle, strokes, colors, speed, performance, waiting }: StageProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const player = useRef<InkPlayer | null>(null);
   const performed = useRef<Performance | null>(null);
@@ -35,7 +37,10 @@ export default function Stage({ text, size, strokes, colors, speed, performance,
     };
   }, []);
 
-  useLayoutEffect(() => player.current?.resize(size.width, size.height), [size.width, size.height]);
+  useLayoutEffect(
+    () => player.current?.resize(size.width, size.height, middle),
+    [size.width, size.height, middle],
+  );
   useLayoutEffect(() => player.current?.setColors(colors), [colors]);
   useLayoutEffect(() => player.current?.setRate(speed), [speed]);
   useLayoutEffect(() => {
