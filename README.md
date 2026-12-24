@@ -38,7 +38,7 @@ The sampling bias controls how neat the writing is:
 | :---: | :---: | :---: |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/loose-dark.svg"><img src="docs/media/loose-light.svg" alt="“hello” in loose handwriting" width="244"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/natural-dark.svg"><img src="docs/media/natural-light.svg" alt="“hello” in natural handwriting" width="244"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/neat-dark.svg"><img src="docs/media/neat-light.svg" alt="“hello” in neat handwriting" width="244"></picture> |
 
-Letters can occasionally come out malformed.
+These are examples. Each setting won't always look exactly like this.
 
 ## Web app
 
