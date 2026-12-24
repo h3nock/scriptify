@@ -9,7 +9,7 @@
 
 Handwriting synthesis in PyTorch, with an inference API and a web app.
 
-**[Live demo](https://scriptify.h3nok.dev/)**
+**[Try it in your browser](https://scriptify.h3nok.dev/)**
 
 <br>
 
@@ -26,7 +26,7 @@ Scriptify generates handwriting from text as a sequence of pen strokes. The mode
 
 ## Samples
 
-Output varies between runs. The same line, generated twice:
+The same line, generated twice:
 
 | Run 1 | Run 2 |
 | :---: | :---: |
@@ -37,8 +37,6 @@ The sampling bias controls how neat the writing is:
 | Loose (0.8) | Natural (1.1) | Neat (5) |
 | :---: | :---: | :---: |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/loose-dark.svg"><img src="docs/media/loose-light.svg" alt="“hello” in loose handwriting" width="244"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/natural-dark.svg"><img src="docs/media/natural-light.svg" alt="“hello” in natural handwriting" width="244"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/neat-dark.svg"><img src="docs/media/neat-light.svg" alt="“hello” in neat handwriting" width="244"></picture> |
-
-These samples were picked from several runs. Some outputs have malformed or missing letters.
 
 ## Web app
 
