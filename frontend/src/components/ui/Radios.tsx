@@ -5,15 +5,17 @@ interface RadiosProps<T extends string> {
   className: string;
   options: readonly T[];
   value: T;
-  /** The option's name, for screen readers and as a tooltip. */
+  /** The option's name, for screen readers. */
   nameOf: (option: T) => string;
+  /** The label shown on hover, for options that don't already show their name. */
+  tipOf?: (option: T) => string;
   onChange: (option: T) => void;
   children: (option: T) => ReactNode;
 }
 
 /** A radio group whose options are drawn by `children`; arrow keys move the choice. */
 export function Radios<T extends string>(props: RadiosProps<T>) {
-  const { label, className, options, value, nameOf, onChange, children } = props;
+  const { label, className, options, value, nameOf, tipOf, onChange, children } = props;
   const group = useRef<HTMLDivElement>(null);
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -34,7 +36,7 @@ export function Radios<T extends string>(props: RadiosProps<T>) {
           role="radio"
           aria-checked={option === value}
           aria-label={nameOf(option)}
-          title={nameOf(option)}
+          data-tip={tipOf?.(option)}
           tabIndex={option === value ? 0 : -1}
           onClick={() => onChange(option)}
         >

@@ -175,10 +175,11 @@
   border-radius: 9px;
   background: var(--text-2);
 }
-.nibs button:hover,
+/* Hover only lifts the bar, so it never looks like a second choice. */
 .nibs button[aria-checked="true"] {
   background: var(--fill);
 }
+.nibs button:hover i,
 .nibs button[aria-checked="true"] i {
   background: var(--text);
 }

@@ -71,7 +71,7 @@ function Panel({ picture, settings, theme, onBackground, onDownload }: DownloadM
 /** Shows the file exactly as it will be saved, then saves it. */
 export default function DownloadMenu(props: DownloadMenuProps) {
   return (
-    <Popover label="Download" className="download" trigger={<DownloadIcon />}>
+    <Popover label="Download" tip="Download" className="download" trigger={<DownloadIcon />}>
       <Panel {...props} />
     </Popover>
   );

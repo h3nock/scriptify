@@ -47,6 +47,10 @@ export const INKS: Record<InkName, { label: string } & Record<Theme, RGB>> = {
   sepia: { label: "Sepia", light: [104, 60, 28], dark: [224, 184, 140] },
 };
 
+/** An ink's name as it looks in the theme: on dark paper, black ink turns white. */
+export const inkLabel = (ink: InkName, theme: Theme) =>
+  ink === "black" && theme === "dark" ? "White" : INKS[ink].label;
+
 /** The page behind the writing. Keep in sync with --bg in index.css. */
 export const PAPER: Record<Theme, RGB> = { light: [255, 255, 255], dark: [13, 14, 17] };
 

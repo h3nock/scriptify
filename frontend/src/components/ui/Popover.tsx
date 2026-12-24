@@ -3,13 +3,15 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 interface PopoverProps {
   /** Names the button and the panel it opens. */
   label: string;
+  /** The label shown on hover. */
+  tip: string;
   className: string;
   trigger: ReactNode;
   children: ReactNode;
 }
 
 /** A button that opens a small panel above it. Escape, or a press anywhere else, closes it. */
-export function Popover({ label, className, trigger, children }: PopoverProps) {
+export function Popover({ label, tip, className, trigger, children }: PopoverProps) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -42,7 +44,7 @@ export function Popover({ label, className, trigger, children }: PopoverProps) {
         type="button"
         className="icon-button"
         aria-label={label}
-        title={open ? undefined : label}
+        data-tip={tip}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen(!open)}

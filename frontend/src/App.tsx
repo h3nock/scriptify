@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Composer from "./components/Composer/Composer";
 import Stage, { type Performance } from "./components/Stage/Stage";
 import { GitHubIcon, Mark, MoonIcon, SunIcon } from "./components/ui/icons";
+import { Tooltips } from "./components/ui/Tooltips";
 import { useElementSize } from "./hooks/useElementSize";
 import { useGeneration, useIsSlow, type GenerationRequest } from "./hooks/useGeneration";
 import { exportColors, INKS, PAPER, PEN_WIDTHS, useSettings, type Settings } from "./hooks/useSettings";
@@ -134,11 +135,11 @@ export default function App() {
             target="_blank"
             rel="noreferrer"
             aria-label="Source on GitHub"
-            title="Source on GitHub"
+            data-tip="Source on GitHub"
           >
             <GitHubIcon />
           </a>
-          <button type="button" className="icon-button" aria-label={themeLabel} title={themeLabel} onClick={toggle}>
+          <button type="button" className="icon-button" aria-label={themeLabel} data-tip={theme === "dark" ? "Light theme" : "Dark theme"} onClick={toggle}>
             {theme === "dark" ? <SunIcon /> : <MoonIcon />}
           </button>
         </div>
@@ -175,6 +176,7 @@ export default function App() {
           onDownload={download}
         />
       </footer>
+      <Tooltips />
     </div>
   );
 }

@@ -49,7 +49,8 @@ export default function NeatnessMenu({ settings, theme, onChange, children }: Ne
 
   return (
     <Popover
-      label={`Handwriting: ${NEATNESS[settings.neatness].label}`}
+      label={`Neatness: ${NEATNESS[settings.neatness].label}`}
+      tip="Neatness"
       className="neatness"
       trigger={
         <>

@@ -1,0 +1,31 @@
+/* Inverted, so a label reads as a note about the page and never as part of it. */
+.tooltip {
+  position: fixed;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: tooltip-in 0.1s ease-out;
+}
+.tooltip[data-warm="true"] {
+  animation: none;
+}
+.tooltip kbd {
+  font: inherit;
+  opacity: 0.6;
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+  }
+}

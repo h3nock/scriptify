@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
 import type { GenerationState } from "../../hooks/useGeneration";
-import { INKS, PEN_WIDTHS, SPEEDS, type InkName, type PenWidth, type Settings } from "../../hooks/useSettings";
+import { inkLabel, INKS, PEN_WIDTHS, SPEEDS, type InkName, type PenWidth, type Settings } from "../../hooks/useSettings";
 import type { Theme } from "../../hooks/useTheme";
 import { MAX_CHARS, normalizeLine, unwritableCharacters } from "../../ink/alphabet";
 import type { Picture } from "../../ink/export";
@@ -84,6 +84,7 @@ export default function Composer(props: ComposerProps) {
       options={Object.keys(PEN_WIDTHS) as PenWidth[]}
       value={settings.pen}
       nameOf={(pen) => PEN_WIDTHS[pen].label}
+      tipOf={(pen) => `${PEN_WIDTHS[pen].label} pen`}
       onChange={(pen) => onSetting("pen", pen)}
     >
       {(pen) => <i style={{ height: PEN_WIDTHS[pen].bar }} />}
@@ -112,17 +113,17 @@ export default function Composer(props: ComposerProps) {
             onChange={(e) => onTextChange(normalizeLine(e.target.value))}
           />
           {remaining <= COUNT_FROM_REMAINING && (
-            <span className="count" title="Characters left">
+            <span className="count">
               {remaining}
               <span className="visually-hidden"> characters left</span>
             </span>
           )}
           {waiting ? (
-            <button type="button" className="write" data-waiting aria-label="Stop" title="Stop" onClick={onCancel}>
+            <button type="button" className="write" data-waiting aria-label="Stop" data-tip="Stop" data-tip-key="Esc" data-tip-side="above" onClick={onCancel}>
               <i />
             </button>
           ) : (
-            <button type="submit" className="write" aria-label="Write" title="Write" disabled={!canWrite}>
+            <button type="submit" className="write" aria-label="Write" data-tip="Write" data-tip-key="↵" data-tip-side="above" disabled={!canWrite}>
               <WriteIcon />
             </button>
           )}
@@ -134,7 +135,8 @@ export default function Composer(props: ComposerProps) {
             className="inks"
             options={Object.keys(INKS) as InkName[]}
             value={settings.ink}
-            nameOf={(ink) => INKS[ink].label}
+            nameOf={(ink) => inkLabel(ink, theme)}
+            tipOf={(ink) => `${inkLabel(ink, theme)} ink`}
             onChange={(ink) => onSetting("ink", ink)}
           >
             {(ink) => <i style={{ background: css(INKS[ink][theme]) }} />}
@@ -150,7 +152,7 @@ export default function Composer(props: ComposerProps) {
             type="button"
             className="icon-button speed"
             aria-label={`Writing speed ${settings.speed}×`}
-            title="Writing speed"
+            data-tip="Writing speed"
             onClick={() => onSetting("speed", SPEEDS[(SPEEDS.indexOf(settings.speed) + 1) % SPEEDS.length])}
           >
             {settings.speed}×
@@ -160,7 +162,8 @@ export default function Composer(props: ComposerProps) {
             className="icon-button"
             aria-label="Replay"
             aria-keyshortcuts="R"
-            title="Replay"
+            data-tip="Replay"
+            data-tip-key="R"
             onClick={onReplay}
           >
             <ReplayIcon />
