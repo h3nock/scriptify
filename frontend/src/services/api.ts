@@ -7,7 +7,7 @@ const API_BASE_URL = (
 /** The demo runs on one shared CPU; give a cold start plenty of room. */
 const REQUEST_TIMEOUT_MS = 180_000;
 
-/** A failed generation, with a message written for the person waiting on it. */
+/** A failed generation, with a message for the person waiting on it. It is shown beside a “Try again” button. */
 export class GenerationError extends Error {
   constructor(message: string) {
     super(message);
@@ -16,10 +16,10 @@ export class GenerationError extends Error {
 }
 
 function messageForStatus(status: number): string {
-  if (status === 422) return "The server couldn’t read that line. Try different wording.";
-  if (status === 503) return "The writing server is starting up or busy. Try again in a minute.";
-  if (status >= 500) return "The writing server hit an error. Try again in a moment.";
-  return "The writing server turned the request down. Try again in a moment.";
+  if (status === 422) return "The server couldn’t read that line.";
+  if (status === 503) return "The writing server is busy or still waking up.";
+  if (status >= 500) return "The writing server hit an error.";
+  return "The writing server turned the request down.";
 }
 
 /**
@@ -47,16 +47,16 @@ export async function generateHandwriting(
 
     const data: { strokes?: RawStrokes } = await response.json();
     if (!Array.isArray(data.strokes) || data.strokes.length === 0) {
-      throw new GenerationError("The pen came back without any strokes. Try again.");
+      throw new GenerationError("The pen came back without any strokes.");
     }
     return data.strokes;
   } catch (error) {
     if (error instanceof GenerationError) throw error;
     if (signal.aborted) throw error;
     if (timeout.signal.aborted) {
-      throw new GenerationError("The writing server didn’t answer within 3 minutes. Try again in a moment.");
+      throw new GenerationError("The writing server didn’t answer within 3 minutes.");
     }
-    throw new GenerationError("Couldn’t reach the writing server. Check your connection, then try again.");
+    throw new GenerationError("Couldn’t reach the writing server. Check your connection.");
   } finally {
     clearTimeout(timer);
     signal.removeEventListener("abort", abort);

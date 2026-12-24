@@ -1,81 +1,24 @@
 /*
-  The page is one framed product surface on a hairline grid: header, the
-  writing over the field that feeds it, the settings column, and the note.
-  Rows and columns are separated by 1px rules; crosshairs mark the frame's
-  corners. Nothing floats and nothing casts a shadow.
+  One page, three rows: the header, the writing, and the card that feeds it.
+  The writing gets all the room that's left; empty space does the grouping, so
+  only the card has an edge.
 */
 .app {
-  --app-gutter: clamp(12px, 3vh, 32px);
-  min-height: 100%;
-  padding: var(--app-gutter);
-  background: var(--bg);
-}
-
-.frame {
-  position: relative;
   display: grid;
-  grid-template-rows: 56px minmax(0, 1fr) auto;
-  width: min(100%, 1240px);
-  height: calc(100dvh - var(--app-gutter) * 2);
-  min-height: 560px;
-  margin: 0 auto;
-  border: 1px solid var(--line);
-  background: var(--panel);
-}
-.frame-cross {
-  position: absolute;
-  z-index: 1;
-  width: 11px;
-  height: 11px;
-  pointer-events: none;
-}
-.frame-cross::before,
-.frame-cross::after {
-  content: "";
-  position: absolute;
-  background: var(--text-3);
-}
-.frame-cross::before {
-  left: 5px;
-  width: 1px;
-  height: 11px;
-}
-.frame-cross::after {
-  top: 5px;
-  width: 11px;
-  height: 1px;
-}
-.frame-cross-tl {
-  top: -6px;
-  left: -6px;
-}
-.frame-cross-tr {
-  top: -6px;
-  right: -6px;
-}
-.frame-cross-bl {
-  bottom: -6px;
-  left: -6px;
-}
-.frame-cross-br {
-  bottom: -6px;
-  right: -6px;
+  grid-template-rows: auto minmax(180px, 1fr) auto;
+  min-height: 100dvh;
 }
 
-.topbar {
+header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 0 12px 0 20px;
-  border-bottom: 1px solid var(--line);
+  padding: 16px var(--gutter);
 }
 .brand {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 10px;
-  margin-left: -4px;
-  padding: 4px;
   border-radius: var(--radius-sm);
   color: var(--text);
   font-size: var(--text-md);
@@ -86,82 +29,27 @@
 .mark {
   color: var(--mark);
 }
-.brand:focus-visible,
-.topbar .btn:focus-visible {
-  box-shadow: var(--focus-ring);
-}
-.topbar-end {
+/* Pulled out by the space around the last icon, so the icon itself meets the margin the logo sits on. */
+.header-end {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  gap: 4px;
+  margin-right: calc((18px - var(--control)) / 2 - 2px);
 }
 
-/* Two full-height columns, as in other generate-and-export tools: the main
-   cell holds the writing and, at its foot, the field that feeds it; the
-   settings panel runs the whole height beside it, export included. One
-   vertical rule; the field is a bordered box, not a row of the grid. */
-.workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  min-height: 0;
-}
-.workbench {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
-  min-width: 0;
-  min-height: 0;
-}
-.composer-dock {
-  padding: 0 20px 20px;
+main {
+  position: relative;
+  margin: 0 var(--gutter);
 }
 
-.frame-note {
-  padding: 12px 20px;
-  border-top: 1px solid var(--line);
-  color: var(--text-3);
-  font-size: var(--text-xs);
-  line-height: 1.55;
-}
-/* The row spans the frame; the text keeps a readable measure. */
-.frame-note p {
-  max-width: 82ch;
-  margin: 0;
-  text-wrap: pretty;
+footer {
+  padding: 0 16px 32px;
 }
 
-@media (max-width: 1023px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr) 272px;
+@media (max-width: 640px) {
+  header {
+    padding-block: 12px;
   }
-}
-
-/* Phones, and any screen too short for a fixed frame, scroll as one column. */
-@media (max-width: 819px), (max-height: 519px) {
-  .app {
-    padding: 12px;
-  }
-  .frame {
-    grid-template-rows: 56px auto auto;
-    height: auto;
-    min-height: 0;
-  }
-  .topbar {
-    padding: 0 8px 0 14px;
-  }
-  .workspace {
-    display: flex;
-    flex-direction: column;
-  }
-  .workspace > .inspector {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    overflow: visible;
-  }
-  .composer-dock {
-    padding: 0 12px 12px;
-  }
-  .frame-note {
-    padding: 14px;
+  footer {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
   }
 }

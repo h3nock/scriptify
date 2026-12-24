@@ -1,161 +1,179 @@
-import { useEffect, useId, type FormEvent, type RefObject } from "react";
-import {
-  MAX_CHARS,
-  normalizeLine,
-  unwritableCharacters,
-} from "../../ink/alphabet";
-import {
-  useElapsedSeconds,
-  type GenerationState,
-} from "../../hooks/useGeneration";
-import { Button, Kbd, Spinner } from "../ui/controls";
-import { AlertIcon } from "../ui/icons";
+import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
+import type { GenerationState } from "../../hooks/useGeneration";
+import { INKS, PEN_WIDTHS, SPEEDS, type InkName, type PenWidth, type Settings } from "../../hooks/useSettings";
+import type { Theme } from "../../hooks/useTheme";
+import { MAX_CHARS, normalizeLine, unwritableCharacters } from "../../ink/alphabet";
+import type { Picture } from "../../ink/export";
+import { css } from "../../ink/pen";
+import { AlertIcon, ReplayIcon, WriteIcon } from "../ui/icons";
+import { Radios } from "../ui/Radios";
+import DownloadMenu from "./DownloadMenu";
+import NeatnessMenu from "./NeatnessMenu";
 import "./Composer.css";
 
+/** The character count stays out of the way until this many are left. */
+const COUNT_FROM_REMAINING = 8;
+
 interface ComposerProps {
-  inputRef: RefObject<HTMLInputElement | null>;
   text: string;
   onTextChange: (text: string) => void;
+  settings: Settings;
+  onSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
+  theme: Theme;
   generation: GenerationState;
-  /** The wait has gone on long enough to show Cancel and a status line. */
+  /** The wait has gone on long enough to explain. */
   slow: boolean;
-  onGenerate: () => void;
-  /** Sends the failed request again, whatever the field holds now. */
+  onWrite: () => void;
   onRetry: () => void;
   onCancel: () => void;
+  onReplay: () => void;
+  picture: Picture | null;
+  onDownload: (format: "png" | "svg") => Promise<void>;
 }
 
-function Waiting({ startedAt }: { startedAt: number }) {
-  const seconds = useElapsedSeconds(startedAt);
-  return (
-    <p className="composer-status-line" role="status">
-      <Spinner />
-      <span>
-        <span className="composer-status-main">Generating</span>{" "}
-        <span className="composer-status-time">{seconds}s</span>
-        {seconds >= 60 ? (
-          <span className="composer-status-note">
-            Still working. A server that was asleep takes longer to wake.
-          </span>
-        ) : seconds >= 8 ? (
-          <span className="composer-status-note">
-            The server may have been asleep. Waking it takes up to a minute.
-          </span>
-        ) : null}
-      </span>
-    </p>
-  );
-}
-
-/** The line to write, and the action that writes it. */
+/** The line to write, the pen to write it with, and what to do with the result. */
 export default function Composer(props: ComposerProps) {
-  const {
-    inputRef,
-    text,
-    onTextChange,
-    generation,
-    slow,
-    onGenerate,
-    onRetry,
-    onCancel,
-  } = props;
-  const ids = { input: useId(), status: useId() };
+  const { text, onTextChange, settings, onSetting, theme, generation, slow } = props;
+  const { onWrite, onRetry, onCancel, onReplay, picture, onDownload } = props;
+  const input = useRef<HTMLInputElement>(null);
+  const statusId = useId();
   const waiting = generation.status === "waiting";
   const unwritable = unwritableCharacters(text);
-  const canGenerate =
-    text.trim().length > 0 && unwritable.length === 0 && !waiting;
+  const canWrite = text.trim().length > 0 && unwritable.length === 0;
+  const remaining = MAX_CHARS - text.length;
 
   // With a mouse and keyboard the page opens ready to type. Touch screens skip
   // this: an on-screen keyboard would cover the example as it writes itself.
   useEffect(() => {
-    if (!matchMedia("(pointer: fine)").matches) return;
-    inputRef.current?.focus({ preventScroll: true });
-    inputRef.current?.select();
-  }, [inputRef]);
+    if (matchMedia("(pointer: fine)").matches) input.current?.focus({ preventScroll: true });
+  }, []);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (canGenerate) onGenerate();
+    if (canWrite) onWrite();
   };
+
+  let status: ReactNode = null;
+  if (unwritable.length > 0) {
+    status = (
+      <>
+        <AlertIcon />
+        <span>
+          The pen can’t write {unwritable.map((c) => `“${c}”`).join(", ")}. Use letters, digits and basic punctuation.
+        </span>
+      </>
+    );
+  } else if (generation.status === "failed") {
+    status = (
+      <>
+        <AlertIcon />
+        <span>{generation.message}</span>
+        <button type="button" className="status-action" onClick={onRetry}>
+          Try again
+        </button>
+      </>
+    );
+  } else if (slow) {
+    status = <span>Still writing. This runs on one small shared server, so waking it can take a minute.</span>;
+  }
+
+  const penWidths = (className: string) => (
+    <Radios<PenWidth>
+      label="Pen width"
+      className={`nibs ${className}`}
+      options={Object.keys(PEN_WIDTHS) as PenWidth[]}
+      value={settings.pen}
+      nameOf={(pen) => PEN_WIDTHS[pen].label}
+      onChange={(pen) => onSetting("pen", pen)}
+    >
+      {(pen) => <i style={{ height: PEN_WIDTHS[pen].bar }} />}
+    </Radios>
+  );
 
   return (
     <div className="composer">
-      <form
-        className="composer-box"
-        data-invalid={unwritable.length > 0}
-        onSubmit={submit}
-      >
-        <div className="composer-line">
+      <div className="status" id={statusId} role="status">
+        {status && <p>{status}</p>}
+      </div>
+
+      <form className="card" onSubmit={submit} data-invalid={unwritable.length > 0}>
+        <div className="line">
           <input
-            ref={inputRef}
-            id={ids.input}
-            className="composer-input"
+            ref={input}
             aria-label="Text to write"
+            aria-describedby={statusId}
+            aria-invalid={unwritable.length > 0}
             value={text}
             maxLength={MAX_CHARS}
-            placeholder="Type a line to write"
+            placeholder="Type something to write"
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="go"
-            readOnly={waiting}
-            aria-busy={waiting}
-            aria-describedby={ids.status}
             onChange={(e) => onTextChange(normalizeLine(e.target.value))}
           />
-          <span className="composer-count" aria-hidden="true">
-            {text.length}/{MAX_CHARS}
-          </span>
-          {waiting && slow ? (
-            <Button className="composer-action" onClick={onCancel}>
-              Cancel <Kbd>Esc</Kbd>
-            </Button>
+          {remaining <= COUNT_FROM_REMAINING && (
+            <span className="count" title="Characters left">
+              {remaining}
+              <span className="visually-hidden"> characters left</span>
+            </span>
+          )}
+          {waiting ? (
+            <button type="button" className="write" data-waiting aria-label="Stop" title="Stop" onClick={onCancel}>
+              <i />
+            </button>
           ) : (
-            // While a quick answer is on its way the button keeps its place and
-            // look, with a spinner where the key hint was.
-            <Button
-              type="submit"
-              variant="primary"
-              className="composer-action"
-              disabled={!waiting && !canGenerate}
-              aria-busy={waiting}
-            >
-              Generate {waiting ? <Spinner /> : <Kbd>↵</Kbd>}
-            </Button>
+            <button type="submit" className="write" aria-label="Write" title="Write" disabled={!canWrite}>
+              <WriteIcon />
+            </button>
           )}
         </div>
-      </form>
 
-      <div className="composer-status" id={ids.status}>
-        {unwritable.length > 0 ? (
-          <p className="composer-status-line composer-status-danger">
-            <AlertIcon />
-            <span>
-              The pen can’t write {unwritable.map((c) => `“${c}”`).join(", ")}.
-              Use letters, digits and basic punctuation.
-            </span>
-          </p>
-        ) : generation.status === "waiting" && slow ? (
-          <Waiting startedAt={generation.startedAt} />
-        ) : generation.status === "failed" ? (
-          <p
-            className="composer-status-line composer-status-danger"
-            role="alert"
+        <div className="tools">
+          <Radios<InkName>
+            label="Ink"
+            className="inks"
+            options={Object.keys(INKS) as InkName[]}
+            value={settings.ink}
+            nameOf={(ink) => INKS[ink].label}
+            onChange={(ink) => onSetting("ink", ink)}
           >
-            <AlertIcon />
-            <span>
-              {generation.message}{" "}
-              <Button
-                variant="ghost"
-                size="sm"
-                className="composer-retry"
-                onClick={onRetry}
-              >
-                Try again
-              </Button>
-            </span>
-          </p>
-        ) : null}
-      </div>
+            {(ink) => <i style={{ background: css(INKS[ink][theme]) }} />}
+          </Radios>
+          <span className="rule" />
+          {penWidths("nibs-inline")}
+          <span className="rule nibs-inline" />
+          <NeatnessMenu settings={settings} theme={theme} onChange={(neatness) => onSetting("neatness", neatness)}>
+            {penWidths("nibs-panel")}
+          </NeatnessMenu>
+          <span className="spacer" />
+          <button
+            type="button"
+            className="icon-button speed"
+            aria-label={`Writing speed ${settings.speed}×`}
+            title="Writing speed"
+            onClick={() => onSetting("speed", SPEEDS[(SPEEDS.indexOf(settings.speed) + 1) % SPEEDS.length])}
+          >
+            {settings.speed}×
+          </button>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Replay"
+            aria-keyshortcuts="R"
+            title="Replay"
+            onClick={onReplay}
+          >
+            <ReplayIcon />
+          </button>
+          <DownloadMenu
+            picture={picture}
+            settings={settings}
+            theme={theme}
+            onBackground={(background) => onSetting("background", background)}
+            onDownload={onDownload}
+          />
+        </div>
+      </form>
     </div>
   );
 }

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RawStrokes } from "../ink/handwriting";
 import { GenerationError, generateHandwriting } from "../services/api";
+import { NEATNESS, type Neatness } from "./useSettings";
 
 export interface GenerationRequest {
   text: string;
-  bias: number;
+  neatness: Neatness;
 }
 
 export type GenerationState =
@@ -14,7 +15,7 @@ export type GenerationState =
 
 /**
  * One generation at a time. A new request or `cancel` aborts the one in
- * flight; failures stay until the next request or `dismiss`.
+ * flight; failures stay until the next request or `cancel`.
  */
 export function useGeneration(onWritten: (request: GenerationRequest, strokes: RawStrokes) => void) {
   const [state, setState] = useState<GenerationState>({ status: "idle" });
@@ -28,13 +29,13 @@ export function useGeneration(onWritten: (request: GenerationRequest, strokes: R
     inFlight.current = controller;
     setState({ status: "waiting", request, startedAt: Date.now() });
     try {
-      const strokes = await generateHandwriting(request.text, request.bias, controller.signal);
+      const strokes = await generateHandwriting(request.text, NEATNESS[request.neatness].bias, controller.signal);
       if (controller.signal.aborted) return;
       setState({ status: "idle" });
       written.current(request, strokes);
     } catch (error) {
       if (controller.signal.aborted) return;
-      const message = error instanceof GenerationError ? error.message : "Something went wrong. Try again.";
+      const message = error instanceof GenerationError ? error.message : "Something went wrong.";
       setState({ status: "failed", request, message });
     } finally {
       if (inFlight.current === controller) inFlight.current = null;
@@ -49,13 +50,13 @@ export function useGeneration(onWritten: (request: GenerationRequest, strokes: R
 
   useEffect(() => () => inFlight.current?.abort(), []);
 
-  return { state, generate, cancel, dismiss: cancel };
+  return { state, generate, cancel };
 }
 
 /**
  * True once the wait for `startedAt` has lasted `afterMs`. A warm server
- * answers in about a second, and a waiting state that appears only to vanish
- * reads as a flicker, so the slower signals wait for this.
+ * answers in a second or two, and a message that appears only to vanish reads
+ * as a flicker, so the explanation waits for this.
  */
 export function useIsSlow(startedAt: number | null, afterMs: number): boolean {
   const [slowFor, setSlowFor] = useState<number | null>(null);
@@ -65,16 +66,4 @@ export function useIsSlow(startedAt: number | null, afterMs: number): boolean {
     return () => clearTimeout(timer);
   }, [startedAt, afterMs]);
   return startedAt !== null && slowFor === startedAt;
-}
-
-/** Whole seconds since `startedAt`, ticking until it becomes null. */
-export function useElapsedSeconds(startedAt: number | null): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (startedAt === null) return;
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(timer);
-  }, [startedAt]);
-  return startedAt === null ? 0 : Math.max(0, Math.floor((now - startedAt) / 1000));
 }

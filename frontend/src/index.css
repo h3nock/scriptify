@@ -2,62 +2,38 @@
 
 /*
   Scriptify design tokens.
-  The handwriting is the only expressive element; the tool around it is
-  monochrome, precise and quiet. One 4px spacing grid, small radii, and
-  1px hairlines instead of shadows: structure comes from the grid.
+  The ink is the only real colour on the page. Everything around it is a grey
+  mixed with a little of the same blue, so the two belong together. In the dark
+  theme, what sits closer to you is lighter; in the light one it casts a shadow.
 */
 :root {
   color-scheme: light;
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
+  /* --bg is also PAPER in useSettings.ts, which the ink is mixed with. */
   --bg: #ffffff;
-  --panel: #ffffff;
-  --raised: #ffffff;
-  --fill: #f2f2f2;
-  --fill-hover: #ebebeb;
-  --fill-active: #e3e3e3;
-  --line: #ebebeb;
-  --line-strong: #dedede;
-  --text: #0a0a0a;
-  --text-2: #666666;
-  --text-3: #8f8f8f;
-  --primary: #0a0a0a;
-  --primary-hover: #2b2b2b;
-  --on-primary: #ffffff;
-  --focus: #0070f3;
-  --focus-quiet: color-mix(in srgb, var(--text) 30%, transparent);
-  --focus-ring: 0 0 0 1px var(--panel), 0 0 0 3px color-mix(in srgb, var(--focus) 55%, transparent);
-  --success: #23a45e;
-  --warning: #d9930d;
-  --danger: #d1343e;
-  --danger-text: #b42530;
-  --danger-fill: #fdf0f0;
-  --mark: #1e294a;
+  --card: #ffffff;
   --thumb: #ffffff;
-  --swatch-edge: rgb(0 0 0 / 0.1);
+  --fill: #f0f1f4;
+  --fill-strong: #e4e6eb;
+  --edge: #e1e3e9;
+  --edge-strong: #b6bac5;
+  --text: #17181c;
+  --text-hover: #33363f;
+  --text-2: #61656f;
+  --danger: #c62f3b;
+  --mark: #1e294a;
+  --shadow: 0 8px 24px -12px rgb(23 30 56 / 0.16);
 
-  --artboard: #ffffff;
-  --artboard-alt: #f4f4f4;
-  --skeleton: #f0f0f0;
-  --skeleton-shine: #f9f9f9;
-  --shadow-artboard: none;
-  --shadow-raised: 0 0 0 1px #e2e2e2;
-  --shadow-composer-lift: 0 0 #0000;
-  --shadow-composer: 0 0 0 1px var(--line-strong), var(--shadow-composer-lift);
-
-  --radius-xs: 4px;
+  --radius: 9px;
   --radius-sm: 6px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-
   --text-xs: 12px;
   --text-sm: 13px;
   --text-md: 14px;
-
+  --gutter: 24px;
+  /* Side of a square button, with its touch area. */
+  --control: 36px;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  /* The composer's width; the artboard is never narrower, so the two line up. */
-  --column: 640px;
 }
 
 /* Dark tokens apply for the system dark scheme unless the visitor chose light,
@@ -65,71 +41,48 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0a0a0a;
-    --panel: #0a0a0a;
-    --raised: #111111;
-    --fill: #1a1a1a;
-    --fill-hover: #232323;
-    --fill-active: #2c2c2c;
-    --line: #1f1f1f;
-    --line-strong: #2e2e2e;
-    --text: #ededed;
-    --text-2: #a1a1a1;
-    --text-3: #737373;
-    --primary: #ededed;
-    --primary-hover: #ffffff;
-    --on-primary: #0a0a0a;
-    --focus: #3b8eff;
-    --focus-quiet: color-mix(in srgb, var(--text) 40%, transparent);
-    --danger: #f0606a;
-    --danger-text: #f5848c;
-    --danger-fill: #2a1416;
+    --bg: #0d0e11;
+    --card: #16181c;
+    --thumb: #363a43;
+    --fill: #22252b;
+    --fill-strong: #2d3139;
+    --edge: #292c34;
+    --edge-strong: #4a4f5b;
+    --text: #eceef2;
+    --text-hover: #ffffff;
+    --text-2: #9a9fab;
+    --danger: #f27a83;
     --mark: #f4f5f9;
-    --thumb: #1f1f1f;
-    --swatch-edge: rgb(255 255 255 / 0.18);
-    --artboard: #0a0a0a;
-    --artboard-alt: #141414;
-    --skeleton: #1a1a1a;
-    --skeleton-shine: #242424;
-    --shadow-artboard: none;
-    --shadow-raised: 0 0 0 1px #2e2e2e;
-    --shadow-composer-lift: 0 0 #0000;
-    --shadow-composer: 0 0 0 1px var(--line-strong), var(--shadow-composer-lift);
+    --shadow: 0 8px 24px -12px rgb(0 0 0 / 0.6);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0a0a0a;
-  --panel: #0a0a0a;
-  --raised: #111111;
-  --fill: #1a1a1a;
-  --fill-hover: #232323;
-  --fill-active: #2c2c2c;
-  --line: #1f1f1f;
-  --line-strong: #2e2e2e;
-  --text: #ededed;
-  --text-2: #a1a1a1;
-  --text-3: #737373;
-  --primary: #ededed;
-  --primary-hover: #ffffff;
-  --on-primary: #0a0a0a;
-  --focus: #3b8eff;
-  --focus-quiet: color-mix(in srgb, var(--text) 40%, transparent);
-  --danger: #f0606a;
-  --danger-text: #f5848c;
-  --danger-fill: #2a1416;
+  --bg: #0d0e11;
+  --card: #16181c;
+  --thumb: #363a43;
+  --fill: #22252b;
+  --fill-strong: #2d3139;
+  --edge: #292c34;
+  --edge-strong: #4a4f5b;
+  --text: #eceef2;
+  --text-hover: #ffffff;
+  --text-2: #9a9fab;
+  --danger: #f27a83;
   --mark: #f4f5f9;
-  --thumb: #1f1f1f;
-  --swatch-edge: rgb(255 255 255 / 0.18);
-  --artboard: #0a0a0a;
-  --artboard-alt: #141414;
-  --skeleton: #1a1a1a;
-  --skeleton-shine: #242424;
-  --shadow-artboard: none;
-  --shadow-raised: 0 0 0 1px #2e2e2e;
-  --shadow-composer-lift: 0 0 #0000;
-  --shadow-composer: 0 0 0 1px var(--line-strong), var(--shadow-composer-lift);
+  --shadow: 0 8px 24px -12px rgb(0 0 0 / 0.6);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 16px;
+  }
+}
+@media (pointer: coarse) {
+  :root {
+    --control: 40px;
+  }
 }
 
 *,
@@ -138,19 +91,13 @@
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
-  height: 100%;
-}
-
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  line-height: 1.45;
+  font-size: var(--text-md);
+  line-height: 1.4;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -162,9 +109,54 @@ input {
   font: inherit;
   color: inherit;
 }
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+button:disabled {
+  cursor: default;
+}
+svg {
+  display: block;
+  flex: none;
+}
 
 :focus-visible {
-  outline: none;
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  border-radius: var(--radius);
+  color: var(--text-2);
+}
+.icon-button:hover,
+.icon-button[aria-expanded="true"] {
+  background: var(--fill);
+  color: var(--text);
+}
+
+.popover-panel {
+  position: absolute;
+  z-index: 1;
+  /* Placed against the card, so a panel never covers the line being typed. */
+  bottom: calc(100% + 8px);
+  padding: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  animation: rise 0.16s var(--ease-out);
 }
 
 .visually-hidden {

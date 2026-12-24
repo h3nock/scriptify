@@ -1,145 +1,346 @@
-/* Docked under the artboard: the line, its neatness and the action that writes it. */
 .composer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  width: 100%;
+  position: relative;
+  width: min(100%, 640px);
+  margin: 0 auto;
 }
 
-/* A bordered box at the foot of the main cell. Focus darkens the one edge it
-   has instead of adding a halo, so it never reads as a double line. */
-.composer-box {
-  display: grid;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
-  background: var(--raised);
-  transition: border-color 0.15s ease;
+/* Messages float over the page, so nothing moves when one appears. */
+.status {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
 }
-.composer-box:has(.composer-input:focus) {
-  border-color: var(--text-3);
+.status p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-size: var(--text-sm);
+  line-height: 18px;
+  text-wrap: pretty;
+  pointer-events: auto;
+  animation: rise 0.2s var(--ease-out);
 }
-/* Focus darkens the edge instead of adding colour: the field is focused from
-   the start, and the handwriting should stay the only thing that draws the eye. */
-.composer-box[data-invalid="true"],
-.composer-box[data-invalid="true"]:has(.composer-input:focus) {
+.status svg {
+  color: var(--danger);
+}
+.status-action {
+  flex: none;
+  margin: -4px -6px -4px 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--fill);
+  font-weight: 500;
+}
+.status-action:hover {
+  background: var(--fill-strong);
+}
+
+.card {
+  position: relative;
+  padding: 7px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  transition: border-color 0.12s ease;
+}
+.card:focus-within {
+  border-color: var(--edge-strong);
+}
+.card[data-invalid="true"] {
   border-color: var(--danger);
 }
 
-.composer-line {
+.line {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 52px;
-  padding: 0 8px 0 16px;
+  gap: 8px;
+  margin-bottom: 4px;
 }
-.composer-input {
+.line input {
   flex: 1;
-  /* No intrinsic width: an input otherwise insists on about 20 characters,
-     which can push the field wider than a phone. */
   width: 0;
-  min-width: 0;
-  height: 100%;
-  padding: 0;
+  height: var(--control);
+  padding: 0 0 0 10px;
   border: 0;
   outline: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: var(--text-md);
+  background: none;
+  /* Below 16px, phones zoom the page when the field is tapped. */
+  font-size: 16px;
 }
-.composer-input::placeholder {
-  color: var(--text-3);
-}
-.composer-input:read-only {
+.line input::placeholder {
   color: var(--text-2);
+  opacity: 1;
 }
-.composer-count {
-  flex: none;
-  color: var(--text-3);
-  font-size: var(--text-xs);
+.count {
+  color: var(--text-2);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
-.composer-action {
+
+.write {
+  position: relative;
+  display: grid;
   flex: none;
-  height: 36px;
-  padding: 0 14px;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--card);
+}
+.write:hover {
+  background: var(--text-hover);
+}
+.write:disabled {
+  background: var(--fill);
+  color: var(--text-2);
+}
+/* While waiting it becomes the stop button, with the wait turning around it. */
+.write[data-waiting] {
+  background: var(--fill);
+  color: var(--text);
+}
+.write[data-waiting] i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.write[data-waiting]::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 11px);
+  left: calc(50% - 11px);
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: turn 0.8s linear infinite;
 }
 
-/* One line under the box. Its height is reserved so the dock never jumps. */
-.composer-status {
-  padding: 8px 16px 0;
+.tools {
+  display: flex;
+  align-items: center;
+  /* The first ink's circle sits under the text's first letter. */
+  padding-left: 3px;
 }
-/* Collapses when there's nothing to say, so the field sits centred in its row. */
-.composer-status:empty {
+.spacer {
+  flex: 1;
+}
+.rule {
+  width: 1px;
+  height: 16px;
+  margin: 0 10px;
+  background: var(--edge);
+}
+
+.inks,
+.nibs {
+  display: flex;
+}
+.inks button,
+.nibs button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+}
+.inks i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  transition: box-shadow 0.12s ease;
+}
+.inks button:hover i {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--edge-strong);
+}
+.inks button[aria-checked="true"] i {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--text);
+}
+.nibs i {
+  width: 16px;
+  border-radius: 9px;
+  background: var(--text-2);
+}
+.nibs button:hover,
+.nibs button[aria-checked="true"] {
+  background: var(--fill);
+}
+.nibs button[aria-checked="true"] i {
+  background: var(--text);
+}
+.nibs-panel {
   display: none;
 }
-/* A leading icon, then text that wraps under itself rather than under the icon. */
-.composer-status-line {
-  display: grid;
-  grid-template-columns: 14px minmax(0, 1fr);
-  align-items: start;
-  column-gap: 8px;
-  margin: 0;
-  color: var(--text-3);
-  font-size: var(--text-xs);
-  line-height: 20px;
-  animation: composer-status-in 0.2s var(--ease-out);
-}
-.composer-status-line > svg,
-.composer-status-line > .spinner {
-  width: 14px;
-  height: 14px;
-  margin-top: 3px;
-}
-.composer-status-line > .spinner {
-  width: 12px;
-  height: 12px;
-  margin: 4px 1px 0;
-}
-.composer-status-main {
-  color: var(--text);
+
+.speed {
+  font-size: var(--text-sm);
   font-weight: 500;
-}
-.composer-status-time {
-  color: var(--text-2);
   font-variant-numeric: tabular-nums;
 }
-.composer-status-note {
-  margin-left: 8px;
+
+.handwriting {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-.composer-status-danger {
-  color: var(--danger-text);
+.neatness > .icon-button {
+  grid-template-columns: 1fr 8px;
+  gap: 5px;
+  width: 66px;
+  padding: 6px 8px;
 }
-.composer-retry {
-  margin: -4px 0 -4px 2px;
-  padding: 0 8px;
-  vertical-align: middle;
+.neatness > .icon-button .handwriting {
+  height: 24px;
+}
+
+.samples {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.samples button {
+  padding: 14px 12px 8px;
+  border-radius: var(--radius);
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+.samples .handwriting {
+  height: 52px;
+  margin-bottom: 8px;
+}
+.samples button:hover {
   color: var(--text);
 }
-@keyframes composer-status-in {
+.samples button[aria-checked="true"] {
+  background: var(--fill);
+  color: var(--text);
+}
+
+.preview {
+  display: grid;
+  place-items: center;
+  height: 116px;
+  padding: 16px;
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.preview .handwriting {
+  min-height: 0;
+}
+/* The usual sign for "nothing here". Always light: that's the page this ink is mixed for. */
+.preview[data-transparent="true"] {
+  background-image: conic-gradient(#ececef 25%, transparent 0 50%, #ececef 0 75%, transparent 0);
+  background-size: 14px 14px;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 8px 0;
+  padding: 3px;
+  border-radius: var(--radius);
+  background: var(--fill);
+}
+.segmented button {
+  height: 28px;
+  border-radius: calc(var(--radius) - 3px);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.segmented button:hover {
+  color: var(--text);
+}
+.segmented button[aria-checked="true"] {
+  background: var(--thumb);
+  color: var(--text);
+}
+
+.formats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.formats button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--card);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.formats button:hover {
+  background: var(--text-hover);
+}
+
+.neatness .popover-panel {
+  left: 50%;
+  width: 360px;
+  margin-left: -180px;
+}
+.download .popover-panel {
+  right: -1px;
+  width: 272px;
+}
+
+/* On phones the panels take the card's width, and pen width moves in beside neatness. */
+@media (max-width: 560px) {
+  .popover .popover-panel {
+    left: -1px;
+    right: -1px;
+    width: auto;
+    margin: 0;
+  }
+  .nibs-inline {
+    display: none;
+  }
+  .nibs-panel {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--edge);
+  }
+  .nibs-panel button {
+    width: auto;
+    height: 40px;
+  }
+}
+@media (max-width: 374px) {
+  .tools .rule {
+    margin: 0 4px;
+  }
+  .speed {
+    display: none;
+  }
+}
+
+@keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(-2px);
+    translate: 0 4px;
   }
 }
-
-@media (max-width: 819px) {
-  .composer-line {
-    padding: 0 6px 0 14px;
-  }
-  .composer-status {
-    padding: 8px 14px 0;
-  }
-}
-
-/* iOS zooms into inputs under 16px; touch screens get the larger size. */
-@media (pointer: coarse) {
-  .composer-input {
-    font-size: 16px;
-  }
-  .composer-line {
-    height: 56px;
-  }
-  .composer-action {
-    height: 40px;
+@keyframes turn {
+  to {
+    rotate: 1turn;
   }
 }
