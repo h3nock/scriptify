@@ -24,9 +24,7 @@ const NEATNESS_SETTLE_MS = 300;
 
 /** The share of the stage the writing may fill; narrow screens can't spare the margins. */
 const fillWidth = (stage: number) => (stage < 700 ? 0.98 : 0.84);
-
-/** Space between the writing and the card: the same whatever the writing, and a little tighter on short screens. */
-const gapBelow = (stage: number) => Math.min(64, Math.max(28, stage * 0.18));
+const FILL_HEIGHT = 0.8;
 
 const takeKey = ({ text, neatness }: GenerationRequest) => `${neatness}:${text}`;
 
@@ -99,9 +97,7 @@ export default function App() {
   const stage = useRef<HTMLElement>(null);
   const size = useElementSize(stage);
   const layout = useMemo(
-    () =>
-      size &&
-      layoutHandwriting(writing.strokes, size.width * fillWidth(size.width), size.height - gapBelow(size.height)),
+    () => size && layoutHandwriting(writing.strokes, size.width * fillWidth(size.width), size.height * FILL_HEIGHT),
     [writing, size],
   );
   const strokes = useMemo(() => layout && inkHandwriting(layout, PEN_WIDTHS[settings.pen].ratio), [layout, settings.pen]);
@@ -152,11 +148,10 @@ export default function App() {
       </header>
 
       <main ref={stage}>
-        {size && layout && strokes && (
+        {size && strokes && (
           <Stage
             text={writing.text}
             size={size}
-            middle={size.height - gapBelow(size.height) - layout.bounds.height / 2}
             strokes={strokes}
             colors={colors}
             speed={settings.speed}

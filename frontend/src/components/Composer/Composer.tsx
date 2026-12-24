@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
-import type { GenerationState } from "../../hooks/useGeneration";
+import { useElapsedSeconds, type GenerationState } from "../../hooks/useGeneration";
 import { inkLabel, INKS, PEN_WIDTHS, SPEEDS, type InkName, type PenWidth, type Settings } from "../../hooks/useSettings";
 import type { Theme } from "../../hooks/useTheme";
 import { MAX_CHARS, normalizeLine, unwritableCharacters } from "../../ink/alphabet";
@@ -10,9 +10,6 @@ import { Radios } from "../ui/Radios";
 import DownloadMenu from "./DownloadMenu";
 import NeatnessMenu from "./NeatnessMenu";
 import "./Composer.css";
-
-/** The character count stays out of the way until this many are left. */
-const COUNT_FROM_REMAINING = 8;
 
 interface ComposerProps {
   text: string;
@@ -31,16 +28,30 @@ interface ComposerProps {
   onDownload: (format: "png" | "svg") => Promise<void>;
 }
 
+function Waiting({ startedAt }: { startedAt: number }) {
+  const seconds = useElapsedSeconds(startedAt);
+  return (
+    <span>
+      Still writing <span className="elapsed">{seconds}s</span>
+      {seconds >= 60
+        ? " · A server that was asleep takes longer to wake."
+        : seconds >= 8
+          ? " · The server may have been asleep. Waking it takes up to a minute."
+          : null}
+    </span>
+  );
+}
+
 /** The line to write, the pen to write it with, and what to do with the result. */
 export default function Composer(props: ComposerProps) {
   const { text, onTextChange, settings, onSetting, theme, generation, slow } = props;
   const { onWrite, onRetry, onCancel, onReplay, picture, onDownload } = props;
   const input = useRef<HTMLInputElement>(null);
   const statusId = useId();
+  const noteId = useId();
   const waiting = generation.status === "waiting";
   const unwritable = unwritableCharacters(text);
   const canWrite = text.trim().length > 0 && unwritable.length === 0;
-  const remaining = MAX_CHARS - text.length;
 
   // With a mouse and keyboard the page opens ready to type. Touch screens skip
   // this: an on-screen keyboard would cover the example as it writes itself.
@@ -73,8 +84,8 @@ export default function Composer(props: ComposerProps) {
         </button>
       </>
     );
-  } else if (slow) {
-    status = <span>Still writing. This runs on one small shared server, so waking it can take a minute.</span>;
+  } else if (generation.status === "waiting" && slow) {
+    status = <Waiting startedAt={generation.startedAt} />;
   }
 
   const penWidths = (className: string) => (
@@ -102,7 +113,7 @@ export default function Composer(props: ComposerProps) {
           <input
             ref={input}
             aria-label="Text to write"
-            aria-describedby={statusId}
+            aria-describedby={`${statusId} ${noteId}`}
             aria-invalid={unwritable.length > 0}
             value={text}
             maxLength={MAX_CHARS}
@@ -112,12 +123,9 @@ export default function Composer(props: ComposerProps) {
             enterKeyHint="go"
             onChange={(e) => onTextChange(normalizeLine(e.target.value))}
           />
-          {remaining <= COUNT_FROM_REMAINING && (
-            <span className="count">
-              {remaining}
-              <span className="visually-hidden"> characters left</span>
-            </span>
-          )}
+          <span className="count" aria-hidden="true">
+            {text.length}/{MAX_CHARS}
+          </span>
           {waiting ? (
             <button type="button" className="write" data-waiting aria-label="Stop" data-tip="Stop" data-tip-key="Esc" data-tip-side="above" onClick={onCancel}>
               <i />
@@ -177,6 +185,11 @@ export default function Composer(props: ComposerProps) {
           />
         </div>
       </form>
+
+      <p className="note" id={noteId}>
+        I’m hosting this demo on a small, shared server with a single vCPU, so generation can be slow. Lines are limited
+        to {MAX_CHARS} characters for the same reason.
+      </p>
     </div>
   );
 }

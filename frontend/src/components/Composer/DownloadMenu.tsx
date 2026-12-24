@@ -51,6 +51,13 @@ function Panel({ picture, settings, theme, onBackground, onDownload }: DownloadM
       >
         {(option) => BACKGROUNDS[option]}
       </Radios>
+      <p className="hint">
+        {background
+          ? `${theme === "dark" ? "Dark" : "White"} background, as shown.`
+          : theme === "dark"
+            ? "No background. Ink downloads dark so it reads on light pages."
+            : "No background, for light pages."}
+      </p>
       <div className="formats">
         {FORMATS.map((format) => (
           <button

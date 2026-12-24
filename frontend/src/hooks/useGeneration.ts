@@ -67,3 +67,15 @@ export function useIsSlow(startedAt: number | null, afterMs: number): boolean {
   }, [startedAt, afterMs]);
   return startedAt !== null && slowFor === startedAt;
 }
+
+/** Whole seconds since `startedAt`, ticking until it becomes null. */
+export function useElapsedSeconds(startedAt: number | null): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (startedAt === null) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(timer);
+  }, [startedAt]);
+  return startedAt === null ? 0 : Math.max(0, Math.floor((now - startedAt) / 1000));
+}

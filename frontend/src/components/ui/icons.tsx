@@ -32,7 +32,7 @@ export const CheckIcon = () => (
 
 export const ChevronIcon = () => (
   <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
-    <path d="m1.5 3 2.5 2.5L6.5 3" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="m1.5 5 2.5-2.5L6.5 5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 

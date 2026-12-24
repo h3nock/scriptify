@@ -1,14 +1,11 @@
 /*
   One page, three rows: the header, the writing, and the card that feeds it.
-  The writing stands right above the card, and the two sit in the middle of the
-  page as one group. The card's place depends only on the window, never on the
-  writing, so it stays put from one line to the next. Menus open into the space
-  below it, where they leave the writing in view.
+  The writing gets all the room that's left; empty space does the grouping, so
+  only the card has an edge.
 */
 .app {
-  --header: 68px;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto minmax(130px, 1fr) auto;
   min-height: var(--app-height, 100dvh);
 }
 
@@ -16,9 +13,7 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex: none;
-  height: var(--header);
-  padding: 0 var(--gutter);
+  padding: 16px var(--gutter);
 }
 .brand {
   display: flex;
@@ -43,22 +38,19 @@ header {
 
 main {
   position: relative;
-  flex: none;
-  height: calc(var(--app-height, 100dvh) * 0.58 - var(--header));
-  min-height: 150px;
   margin: 0 var(--gutter);
 }
 
 footer {
-  padding: 0 16px 16px;
+  /* The room below grows with the window, so the card never looks pushed against the edge. */
+  padding: 0 16px clamp(20px, var(--app-height, 100dvh) * 0.06, 96px);
 }
 
 @media (max-width: 640px) {
-  .app {
-    --header: 64px;
+  header {
+    padding-block: 12px;
   }
-  /* A little higher, so a menu fits below the card on a phone too. */
-  main {
-    height: calc(var(--app-height, 100dvh) * 0.54 - var(--header));
+  footer {
+    padding-bottom: calc(clamp(16px, var(--app-height, 100dvh) * 0.04, 40px) + env(safe-area-inset-bottom));
   }
 }

@@ -150,18 +150,13 @@ svg {
   position: absolute;
   z-index: 1;
   /* Placed against the card, so a panel never covers the line being typed. */
-  top: calc(100% + 8px);
+  bottom: calc(100% + 8px);
   padding: 8px;
   border: 1px solid var(--edge);
   border-radius: 16px;
   background: var(--card);
   box-shadow: var(--shadow);
   animation: rise 0.16s var(--ease-out);
-}
-
-.popover-panel[data-side="above"] {
-  top: auto;
-  bottom: calc(100% + 8px);
 }
 
 .visually-hidden {
