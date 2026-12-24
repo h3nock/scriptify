@@ -2,9 +2,10 @@
 
 /*
   Scriptify design tokens.
-  The ink is the only real colour on the page. Everything around it is a grey
-  mixed with a little of the same blue, so the two belong together. In the dark
-  theme, what sits closer to you is lighter; in the light one it casts a shadow.
+  The ink is the only real colour on the page. Visitors can pick any ink, so
+  everything around it is a neutral grey: a tinted page would shift them all.
+  In the dark theme, each surface closer to you is a step lighter; in the
+  light one it casts a shadow.
 */
 :root {
   color-scheme: light;
@@ -13,16 +14,19 @@
   /* --bg is also PAPER in useSettings.ts, which the ink is mixed with. */
   --bg: #ffffff;
   --card: #ffffff;
+  /* Menus and messages, which float above the card. */
+  --raised: #ffffff;
+  --raised-fill: #f1f1f2;
   --thumb: #ffffff;
-  --fill: #f0f1f4;
-  --fill-strong: #e4e6eb;
-  --edge: #e1e3e9;
-  --edge-strong: #b6bac5;
-  --text: #17181c;
-  --text-hover: #33363f;
-  --text-2: #61656f;
+  --fill: #f1f1f2;
+  --fill-strong: #e5e5e7;
+  --edge: #e3e3e5;
+  --edge-strong: #b9b9be;
+  --text: #18181a;
+  --text-hover: #353538;
+  --text-2: #636367;
   /* For words nobody has to act on: as quiet as text can be and still pass 4.5:1 on --bg and --card. */
-  --text-3: #6f737d;
+  --text-3: #717175;
   --danger: #c62f3b;
   --mark: #1e294a;
   --shadow: 0 8px 24px -12px rgb(23 30 56 / 0.16);
@@ -43,38 +47,42 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0d0e11;
-    --card: #16181c;
-    --thumb: #363a43;
-    --fill: #22252b;
-    --fill-strong: #2d3139;
-    --edge: #292c34;
-    --edge-strong: #4a4f5b;
-    --text: #eceef2;
+    --bg: #101011;
+    --card: #1a1a1b;
+    --raised: #212123;
+    --raised-fill: #313134;
+    --thumb: #48484b;
+    --fill: #2a2a2c;
+    --fill-strong: #38383a;
+    --edge: #2d2d2f;
+    --edge-strong: #4c4c4f;
+    --text: #ededee;
     --text-hover: #ffffff;
-    --text-2: #9a9fab;
-    --text-3: #7f8490;
+    --text-2: #a2a2a6;
+    --text-3: #88888c;
     --danger: #f27a83;
-    --mark: #f4f5f9;
+    --mark: #f5f5f6;
     --shadow: 0 8px 24px -12px rgb(0 0 0 / 0.6);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0d0e11;
-  --card: #16181c;
-  --thumb: #363a43;
-  --fill: #22252b;
-  --fill-strong: #2d3139;
-  --edge: #292c34;
-  --edge-strong: #4a4f5b;
-  --text: #eceef2;
+  --bg: #101011;
+  --card: #1a1a1b;
+  --raised: #212123;
+  --raised-fill: #313134;
+  --thumb: #48484b;
+  --fill: #2a2a2c;
+  --fill-strong: #38383a;
+  --edge: #2d2d2f;
+  --edge-strong: #4c4c4f;
+  --text: #ededee;
   --text-hover: #ffffff;
-  --text-2: #9a9fab;
-  --text-3: #7f8490;
+  --text-2: #a2a2a6;
+  --text-3: #88888c;
   --danger: #f27a83;
-  --mark: #f4f5f9;
+  --mark: #f5f5f6;
   --shadow: 0 8px 24px -12px rgb(0 0 0 / 0.6);
 }
 
@@ -158,6 +166,9 @@ svg {
   padding: 8px;
   border: 1px solid var(--edge);
   border-radius: 16px;
+  /* Everything inside sits on this surface. */
+  --card: var(--raised);
+  --fill: var(--raised-fill);
   background: var(--card);
   box-shadow: var(--shadow);
   animation: rise 0.16s var(--ease-out);

@@ -53,18 +53,18 @@ export function penRatio({ pen, customWidth }: Settings): number {
 
 /** Each ink as it reads on light paper and on dark paper. */
 export const INKS: Record<InkName, { label: string } & Record<Theme, RGB>> = {
-  black: { label: "Black", light: [23, 23, 26], dark: [236, 236, 239] },
-  "blue-black": { label: "Blue-black", light: [27, 42, 86], dark: [170, 190, 240] },
-  blue: { label: "Blue", light: [24, 66, 196], dark: [128, 164, 255] },
-  sepia: { label: "Sepia", light: [104, 60, 28], dark: [224, 184, 140] },
+  black: { label: "Black", light: [23, 23, 26], dark: [237, 237, 238] },
+  "blue-black": { label: "Blue-black", light: [27, 42, 86], dark: [190, 211, 247] },
+  blue: { label: "Blue", light: [24, 66, 196], dark: [104, 153, 255] },
+  sepia: { label: "Sepia", light: [104, 60, 28], dark: [214, 160, 104] },
 };
 
-/** An ink's name as it looks in the theme: on dark paper, black ink turns white. */
-export const inkLabel = (ink: InkName, theme: Theme) =>
-  ink === "black" && theme === "dark" ? "White" : INKS[ink].label;
+/** An ink's name as it looks in the theme: on dark paper, the two darkest inks turn into the two lightest. */
+const DARK_LABELS: Partial<Record<InkName, string>> = { black: "White", "blue-black": "Pale blue" };
+export const inkLabel = (ink: InkName, theme: Theme) => (theme === "dark" && DARK_LABELS[ink]) || INKS[ink].label;
 
 /** The page behind the writing. Keep in sync with --bg in index.css. */
-export const PAPER: Record<Theme, RGB> = { light: [255, 255, 255], dark: [13, 14, 17] };
+export const PAPER: Record<Theme, RGB> = { light: [255, 255, 255], dark: [16, 16, 17] };
 
 /**
  * Colours for a downloaded file. On paper it matches the page. A transparent

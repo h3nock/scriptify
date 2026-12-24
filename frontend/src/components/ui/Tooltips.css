@@ -1,4 +1,4 @@
-/* Inverted, so a label reads as a note about the page and never as part of it. */
+/* Inverted on a light page, so a label reads as a note about the page and never as part of it. */
 .tooltip {
   position: fixed;
   z-index: 2;
@@ -15,6 +15,17 @@
   white-space: nowrap;
   pointer-events: none;
   animation: tooltip-in 0.1s ease-out;
+}
+/* Inverted on a dark page it would flash white, so there it's the lightest grey instead. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tooltip {
+    background: var(--fill-strong);
+    color: var(--text);
+  }
+}
+:root[data-theme="dark"] .tooltip {
+  background: var(--fill-strong);
+  color: var(--text);
 }
 .tooltip[data-warm="true"] {
   animation: none;
