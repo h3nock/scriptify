@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from "react";
-import { INKS, NEATNESS, PAPER, PEN_WIDTHS, type Neatness, type Settings } from "../../hooks/useSettings";
+import { inkColor, INKS, NEATNESS, PAPER, penRatio, type Neatness, type Settings } from "../../hooks/useSettings";
 import type { Theme } from "../../hooks/useTheme";
+import { isFaint } from "../../ink/color";
 import { framePicture, type Picture } from "../../ink/export";
 import { layoutHandwriting } from "../../ink/handwriting";
 import { inkHandwriting } from "../../ink/pen";
@@ -17,6 +18,8 @@ const SAMPLE_SIZE = 240;
 /** Small writing needs a heavier nib to look like the same pen. */
 const PANEL_WEIGHT = 1.5;
 const BUTTON_WEIGHT = 2.4;
+/** Outside these, small letters fade away or close up into blots. */
+const readable = (ratio: number) => Math.min(0.13, Math.max(0.045, ratio));
 
 function pictures(nibRatio: number): Record<Neatness, Picture> {
   const drawn = LEVELS.map((level) => {
@@ -40,11 +43,14 @@ interface NeatnessMenuProps {
 
 /** Neatness as three real samples from the model, in the current ink and pen. */
 export default function NeatnessMenu({ settings, theme, onChange, children }: NeatnessMenuProps) {
-  const { ratio } = PEN_WIDTHS[settings.pen];
-  const samples = useMemo(() => pictures(ratio * PANEL_WEIGHT), [ratio]);
-  const buttons = useMemo(() => pictures(ratio * BUTTON_WEIGHT), [ratio]);
+  const ratio = penRatio(settings);
+  const samples = useMemo(() => pictures(readable(ratio * PANEL_WEIGHT)), [ratio]);
+  const buttons = useMemo(() => pictures(readable(ratio * BUTTON_WEIGHT)), [ratio]);
+  // The samples are controls, so they stay readable even in an ink that isn't.
+  const chosen = inkColor(settings, theme);
+  const ink = isFaint(chosen, PAPER[theme]) ? INKS.black[theme] : chosen;
   const draw = (picture: Picture) => (
-    <Handwriting picture={picture} ink={INKS[settings.ink][theme]} paper={PAPER[theme]} />
+    <Handwriting picture={picture} ink={ink} paper={PAPER[theme]} />
   );
 
   return (

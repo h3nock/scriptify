@@ -42,8 +42,8 @@ main {
 }
 
 footer {
-  /* The room below grows with the window, so the card never looks pushed against the edge. */
-  padding: 0 16px clamp(20px, var(--app-height, 100dvh) * 0.06, 96px);
+  /* The page has one margin: the note ends as far from the bottom as the logo sits from the top and side. */
+  padding: 0 var(--gutter) var(--gutter);
 }
 
 @media (max-width: 640px) {
@@ -51,6 +51,6 @@ footer {
     padding-block: 12px;
   }
   footer {
-    padding-bottom: calc(clamp(16px, var(--app-height, 100dvh) * 0.04, 40px) + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--gutter) + env(safe-area-inset-bottom));
   }
 }

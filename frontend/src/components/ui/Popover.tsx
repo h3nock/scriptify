@@ -6,12 +6,13 @@ interface PopoverProps {
   /** The label shown on hover. */
   tip: string;
   className: string;
+  onOpen?: () => void;
   trigger: ReactNode;
   children: ReactNode;
 }
 
 /** A button that opens a small panel above it. Escape, or a press anywhere else, closes it. */
-export function Popover({ label, tip, className, trigger, children }: PopoverProps) {
+export function Popover({ label, tip, className, onOpen, trigger, children }: PopoverProps) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -47,7 +48,10 @@ export function Popover({ label, tip, className, trigger, children }: PopoverPro
         data-tip={tip}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          if (!open) onOpen?.();
+          setOpen(!open);
+        }}
       >
         {trigger}
       </button>

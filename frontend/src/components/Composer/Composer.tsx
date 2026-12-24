@@ -8,7 +8,9 @@ import { css } from "../../ink/pen";
 import { AlertIcon, ReplayIcon, WriteIcon } from "../ui/icons";
 import { Radios } from "../ui/Radios";
 import DownloadMenu from "./DownloadMenu";
+import InkPicker from "./InkPicker";
 import NeatnessMenu from "./NeatnessMenu";
+import WidthPicker, { WidthSlider } from "./WidthPicker";
 import "./Composer.css";
 
 interface ComposerProps {
@@ -88,10 +90,14 @@ export default function Composer(props: ComposerProps) {
     status = <Waiting startedAt={generation.startedAt} />;
   }
 
+  const setWidth = (ratio: number) => {
+    onSetting("customWidth", ratio);
+    onSetting("pen", "custom");
+  };
   const penWidths = (className: string) => (
     <Radios<PenWidth>
       label="Pen width"
-      className={`nibs ${className}`}
+      className={`nibs ${className}`.trim()}
       options={Object.keys(PEN_WIDTHS) as PenWidth[]}
       value={settings.pen}
       nameOf={(pen) => PEN_WIDTHS[pen].label}
@@ -149,11 +155,23 @@ export default function Composer(props: ComposerProps) {
           >
             {(ink) => <i style={{ background: css(INKS[ink][theme]) }} />}
           </Radios>
+          <InkPicker
+            settings={settings}
+            theme={theme}
+            onColor={(color) => {
+              onSetting("customInk", color);
+              onSetting("ink", "custom");
+            }}
+          />
           <span className="rule" />
           {penWidths("nibs-inline")}
+          <WidthPicker settings={settings} onWidth={setWidth} />
           <span className="rule nibs-inline" />
           <NeatnessMenu settings={settings} theme={theme} onChange={(neatness) => onSetting("neatness", neatness)}>
-            {penWidths("nibs-panel")}
+            <div className="nibs-panel">
+              {penWidths("")}
+              <WidthSlider settings={settings} onWidth={setWidth} />
+            </div>
           </NeatnessMenu>
           <span className="spacer" />
           <button

@@ -30,6 +30,14 @@ export const CheckIcon = () => (
   </Icon>
 );
 
+/** A slider: set the value yourself. */
+export const AdjustIcon = () => (
+  <Icon>
+    <path d="M1.75 8h4.5M11.25 8h3" />
+    <circle cx="8.75" cy="8" r="2.5" />
+  </Icon>
+);
+
 export const ChevronIcon = () => (
   <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
     <path d="m1.5 5 2.5-2.5L6.5 5" strokeLinecap="round" strokeLinejoin="round" />

@@ -6,7 +6,7 @@ import { Tooltips } from "./components/ui/Tooltips";
 import { useAppHeight } from "./hooks/useAppHeight";
 import { useElementSize } from "./hooks/useElementSize";
 import { useGeneration, useIsSlow, type GenerationRequest } from "./hooks/useGeneration";
-import { exportColors, INKS, PAPER, PEN_WIDTHS, useSettings, type Settings } from "./hooks/useSettings";
+import { exportColors, inkColor, PAPER, penRatio, useSettings, type Settings } from "./hooks/useSettings";
 import { useTheme } from "./hooks/useTheme";
 import { unwritableCharacters } from "./ink/alphabet";
 import { downloadBlob, fileStem, framePicture, handwritingPng, handwritingSvg } from "./ink/export";
@@ -100,10 +100,11 @@ export default function App() {
     () => size && layoutHandwriting(writing.strokes, size.width * fillWidth(size.width), size.height * FILL_HEIGHT),
     [writing, size],
   );
-  const strokes = useMemo(() => layout && inkHandwriting(layout, PEN_WIDTHS[settings.pen].ratio), [layout, settings.pen]);
+  const nib = penRatio(settings);
+  const strokes = useMemo(() => layout && inkHandwriting(layout, nib), [layout, nib]);
   const picture = useMemo(() => layout && strokes && framePicture(layout, strokes), [layout, strokes]);
 
-  const ink = INKS[settings.ink][theme];
+  const ink = useMemo(() => inkColor(settings, theme), [settings, theme]);
   const colors = useMemo<InkColors>(
     // On white paper, wet ink is simply full strength; on dark it catches the light.
     () => ({ ink, paper: PAPER[theme], sheen: theme === "dark" ? [255, 255, 255] : ink }),
