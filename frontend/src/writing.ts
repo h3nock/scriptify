@@ -1,13 +1,11 @@
-import hello from "./assets/strokes/hello.json";
+import thankYou from "./assets/strokes/thank-you.json";
 import type { RawStrokes } from "./ink/handwriting";
 
-/** One line of model output and the request that produced it. */
+/** One line of model output and the text it says. */
 export interface Writing {
   text: string;
-  /** Neatness it was written with. */
-  bias: number;
   strokes: RawStrokes;
 }
 
-/** The line on the artboard when the page opens: real model output, bundled so it writes itself straight away. */
-export const DEFAULT_WRITING: Writing = { text: "Hello", bias: 2, strokes: hello };
+/** The line on the stage when the page opens: real model output, bundled so it writes itself straight away. */
+export const DEFAULT_WRITING: Writing = { text: "Thank you for everything", strokes: thankYou };

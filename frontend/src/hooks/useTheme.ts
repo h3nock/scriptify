@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 
-export type ThemePreference = "system" | "light" | "dark";
+type ThemePreference = "system" | "light" | "dark";
 export type Theme = "light" | "dark";
 
 /** Read before first paint by the inline script in index.html; keep the key in sync. */
@@ -17,8 +17,10 @@ function readPreference(): ThemePreference {
 }
 
 /**
- * The visitor's theme choice and the theme it resolves to. An explicit choice
- * is written to `data-theme` on the root element, which the colour tokens key off.
+ * The theme in use and a switch to the other one. The page follows the system
+ * until the visitor picks the opposite; picking the system's theme again goes
+ * back to following it. A choice is written to `data-theme` on the root
+ * element, which the colour tokens key off.
  */
 export function useTheme() {
   const [preference, setPreference] = useState<ThemePreference>(readPreference);
@@ -31,9 +33,10 @@ export function useTheme() {
     return () => media.removeEventListener("change", onChange);
   }, []);
 
-  const theme: Theme = preference === "system" ? (systemDark ? "dark" : "light") : preference;
+  const system: Theme = systemDark ? "dark" : "light";
+  const theme: Theme = preference === "system" ? system : preference;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     if (preference === "system") root.removeAttribute("data-theme");
     else root.dataset.theme = preference;
@@ -43,12 +46,14 @@ export function useTheme() {
     } catch {
       // Not remembered across visits; the choice still applies now.
     }
-  }, [preference]);
+    const page = getComputedStyle(root).getPropertyValue("--bg").trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", page));
+  }, [preference, theme]);
 
-  useEffect(() => {
-    const panel = getComputedStyle(document.documentElement).getPropertyValue("--panel").trim();
-    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", panel));
-  }, [theme]);
+  const toggle = useCallback(() => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    setPreference(next === system ? "system" : next);
+  }, [theme, system]);
 
-  return { preference, setPreference, theme };
+  return { theme, toggle };
 }

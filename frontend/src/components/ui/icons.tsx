@@ -1,15 +1,15 @@
 import type { SVGProps } from "react";
 
-/** 16px line icons on a 16-unit grid, 1.5 stroke, drawn for this app. */
+/** Line icons on a 16-unit grid, drawn for this app. At 18px their lines are 1.5px and match the weight of the 16px GitHub mark. */
 function Icon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
-      width="16"
-      height="16"
+      width="18"
+      height="18"
       viewBox="0 0 16 16"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="1.34"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -17,6 +17,32 @@ function Icon(props: SVGProps<SVGSVGElement>) {
     />
   );
 }
+
+export const WriteIcon = () => (
+  <Icon>
+    <path d="M8 12.75v-9.5M3.75 7.5 8 3.25l4.25 4.25" />
+  </Icon>
+);
+
+export const CheckIcon = () => (
+  <Icon>
+    <path d="m3.5 8.5 3 3 6-7" />
+  </Icon>
+);
+
+/** A slider: set the value yourself. */
+export const AdjustIcon = () => (
+  <Icon>
+    <path d="M1.75 8h4.5M11.25 8h3" />
+    <circle cx="8.75" cy="8" r="2.5" />
+  </Icon>
+);
+
+export const ChevronIcon = () => (
+  <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
+    <path d="m1.5 5 2.5-2.5L6.5 5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
 export const ReplayIcon = () => (
   <Icon>
@@ -33,24 +59,11 @@ export const DownloadIcon = () => (
   </Icon>
 );
 
-export const CloseIcon = () => (
-  <Icon>
-    <path d="m4.5 4.5 7 7M11.5 4.5l-7 7" />
-  </Icon>
-);
-
 export const AlertIcon = () => (
   <Icon>
     <circle cx="8" cy="8" r="5.75" />
     <path d="M8 5v3.25" />
     <path d="M8 10.75h.01" strokeWidth="2" />
-  </Icon>
-);
-
-export const SystemIcon = () => (
-  <Icon>
-    <rect x="2" y="3" width="12" height="8.5" rx="1.5" />
-    <path d="M5.5 13.5h5M8 11.5v2" />
   </Icon>
 );
 
@@ -63,7 +76,8 @@ export const SunIcon = () => (
 
 export const MoonIcon = () => (
   <Icon>
-    <path d="M13.25 9.6A5.5 5.5 0 0 1 6.4 2.75a5.5 5.5 0 1 0 6.85 6.85Z" />
+    {/* Nudged so its weight, not its outline, sits in the middle. */}
+    <path transform="translate(.6 -.35)" d="M13.25 9.6A5.5 5.5 0 0 1 6.4 2.75a5.5 5.5 0 1 0 6.85 6.85Z" />
   </Icon>
 );
 
