@@ -15,7 +15,7 @@ Handwriting synthesis in PyTorch, with an inference API and a web app.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/writing-dark.svg">
-  <img src="docs/media/writing-light.svg" alt="Animated model output: “Thank you for everything”" width="760">
+  <img src="docs/media/writing-light.svg" alt="Animated model output: “This is not a font”" width="640">
 </picture>
 
 <br>
