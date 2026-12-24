@@ -26,6 +26,7 @@ ml/wandb/
 #ignore plots 
 *.png
 !frontend/public/*.png
+!docs/media/*.png
 
 #ignore huggingface space 
 /scriptify-hf-space 

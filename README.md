@@ -1,128 +1,188 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo-dark.svg">
+  <img src="docs/media/logo-light.svg" alt="" height="64">
+</picture>
+
 # Scriptify
 
-End-to-end handwriting synthesis: train → package → serve → web.
+Handwriting synthesis in PyTorch, with an inference API and a web app.
 
-Built on PyTorch with an LSTM + attention model trained on the IAM On‑Line Handwriting Database. Based on Alex Graves' "Generating Sequences With Recurrent Neural Networks" (https://arxiv.org/abs/1308.0850).
+**[Try it in your browser](https://scriptify.h3nok.dev/)**
 
-## Features
+<br>
 
-- Train LSTM + attention with GMM output on IAM
-- Multi‑GPU training (DDP) and resumable checkpoints
-- Weights & Biases logging (optional)
-- FastAPI inference service + React frontend
-- HuggingFace Space deployment template
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/writing-dark.svg">
+  <img src="docs/media/writing-light.svg" alt="Animated model output: “This is not a font”" width="640">
+</picture>
 
-## Project Structure
+<br>
+
+</div>
+
+Scriptify generates handwriting from text as a sequence of pen strokes. The model is an LSTM with attention, trained on the [IAM On-Line Handwriting Database](https://fki.tic.heia-fr.ch/databases/iam-on-line-handwriting-database) and based on Alex Graves' paper [Generating Sequences With Recurrent Neural Networks](https://arxiv.org/abs/1308.0850).
+
+## Samples
+
+The same line, generated twice:
+
+| Run 1 | Run 2 |
+| :---: | :---: |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/take-1-dark.svg"><img src="docs/media/take-1-light.svg" alt="“A letter from the sea” in upright, rounded handwriting" width="380"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/take-2-dark.svg"><img src="docs/media/take-2-light.svg" alt="“A letter from the sea” in lighter, slanted handwriting" width="380"></picture> |
+
+The sampling bias controls how neat the writing is:
+
+| Loose (0.8) | Natural (1.1) | Neat (5) |
+| :---: | :---: | :---: |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/loose-dark.svg"><img src="docs/media/loose-light.svg" alt="“hello” in loose handwriting" width="244"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/natural-dark.svg"><img src="docs/media/natural-light.svg" alt="“hello” in natural handwriting" width="244"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/neat-dark.svg"><img src="docs/media/neat-light.svg" alt="“hello” in neat handwriting" width="244"></picture> |
+
+The model is probabilistic, so these show how the settings compare, not exactly how your text will look.
+
+## Web app
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/app-dark.png">
+  <img src="docs/media/app-light.png" alt="The Scriptify web app, with “Meet me by the old bridge” written in blue ink above the text box">
+</picture>
+</p>
+
+## Model
+
+- 3-layer LSTM with soft attention over the characters
+- Each step outputs a mixture of 20 Gaussians for the next pen offset (dx, dy) and a pen-up probability
+- Strokes are sampled one step at a time, and each sample is the input to the next step
+
+The model only outputs pen positions. The web app draws them with a line width based on pen speed and direction.
+
+## Run the web app
+
+Requires Node 18+. The app uses the hosted API by default.
+
+```bash
+git clone https://github.com/h3nock/scriptify.git
+cd scriptify/frontend
+npm install
+npm run dev
+```
+
+The dev server runs at http://localhost:5173.
+
+## Train and serve a model
+
+Requires Conda, and an NVIDIA GPU for training. Trained weights are not included in this repository.
+
+### 1. Prepare the data
+
+Request the [IAM On-Line Handwriting Database](https://fki.tic.heia-fr.ch/databases/iam-on-line-handwriting-database) and unpack it into `ml/data/raw`:
 
 ```
-scriptify/
-├── ml/                      # Training pipeline (PyTorch)
-│   ├── src/                 # models/, data/, training/, utils/
-│   ├── config/              # config.yaml (paths, hyperparams)
-│   ├── scripts/             # run.sh, run_ddp.sh
-│   ├── outputs/             # runs/, checkpoints/, logs
-│   └── packaged_models/     # packaged artifacts for serving
-├── api/                     # FastAPI inference service
-│   └── src/
-│       ├── main.py          # API entry
-│       └── inference_utils.py
-└── frontend/                # React + TypeScript app
-    └── src/                 # components/, services/, App.tsx
+ml/data/raw/
+├── ascii/
+├── lineStrokes/
+└── original/
 ```
 
-## Quickstart
-
-### 1) Setup
-
-- Python 3.9+, Conda, Node 18+, CUDA GPU recommended
-- Obtain IAM On‑Line Handwriting (ascii/ and lineStrokes/)
-
-### 2) Prepare data
+Then create the environment and process the data:
 
 ```bash
 cd ml
-# Edit config/config.yaml → set:
-#   paths.raw_data_root       (contains ascii/ and lineStrokes/)
-#   paths.processed_data_dir  (write location for .npy files)
-conda env create -f environment.yml && conda activate scriptify_ml_env
-python -m src.data.dataset   # writes processed arrays to paths.processed_data_dir
+conda env create -f environment.yml
+conda activate scriptify_ml_env
+python -m src.data.dataset
 ```
 
-### 3) Train
+### 2. Train
 
 ```bash
-cd ml
-wandb login                  # optional
-bash scripts/run.sh          # single GPU (torchrun)
-
-# Multi-node/GPU (requires ml/.env with DISTRIBUTED settings)
-# Save this as ml/.env (example values):
-#   SCRIPTIFY_DIST_MASTER_ADDR=10.0.0.1
-#   SCRIPTIFY_DIST_MASTER_PORT=29500
-#   SCRIPTIFY_DIST_NNODES=2
-#   SCRIPTIFY_DIST_NPROC_PER_NODE=2
-bash scripts/run_ddp.sh 0    # node rank 0
+bash scripts/run.sh
 ```
 
-### 4) Package model for serving
+Training logs to [Weights & Biases](https://wandb.ai). Run `wandb login` first, or set `wandb.enabled` to `false` in `ml/config/config.yaml`.
 
-The API loads from `ml/packaged_models` and expects these filenames:
-- `handwriting_model.pt`
-- `handwriting_model.scripted.pt`
+<details>
+<summary>Train on several GPUs or machines</summary>
 
-Generate matching files with:
+<br>
+
+Copy `ml/.env.example` to `ml/.env` and set the address of the main machine, the number of machines, and the number of GPUs in each. Then run this on every machine, with its own rank (0, 1, and so on):
 
 ```bash
-cd ml
+bash scripts/run_ddp.sh 0
+```
+
+The script is written for a cluster with environment modules. Adjust its `module load`, `source activate` and `CUDA_VISIBLE_DEVICES` lines to match yours.
+
+</details>
+
+### 3. Generate a sample
+
+```bash
+python -m src.predict --text "hello" --bias 1.1
+```
+
+The plot is saved in the training run's `plots/samples` folder.
+
+### 4. Package the model
+
+This packages the latest checkpoint into `ml/packaged_models`, which the API loads from:
+
+```bash
 python -m src.package_model --pkg_name handwriting_model
 ```
 
-Or specify paths explicitly:
+For a specific checkpoint, pass `--checkpoint <path>` and `--config <path>`.
 
-```bash
-python -m src.package_model \
-  --checkpoint <path/to/checkpoint> \
-  --config <path/to/config.yaml> \
-  --pkg_name handwriting_model
-```
+### 5. Start the API
 
-If you change names or locations, update `api/src/main.py` constants (`MODEL_DIR`, `SCRIPTED_MODEL_NAME`, `METADATA_MODEL_NAME`) or rename the files accordingly.
-
-### 5) Run API
+From the root of the repository, in a new Python 3.9+ environment:
 
 ```bash
 cd api
-pip install -r requirements.txt
+pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
 cd src
-python main.py               # http://localhost:8000  (see /docs)
-# Alternatively: uvicorn main:app --reload
+python main.py
 ```
 
-### 6) Run frontend
+The API runs at http://localhost:8000, with docs at `/docs`. Example request:
 
 ```bash
-cd frontend
-npm install
-npm run dev                  # http://localhost:5173
+curl http://localhost:8000/generate \
+  -H "Content-Type: application/json" \
+  -d '{"text": "hello", "bias": 1.1}'
 ```
 
-## Model (brief)
+`strokes` in the response is a list of `[x, y, pen_up]` points.
 
-- 3‑layer LSTM with soft attention over characters
-- GMM output for (dx, dy, pen‑up) stroke prediction
-- Tunable via `ml/config/config.yaml`
+### 6. Connect the web app
+
+Create `frontend/.env` with this line, then restart `npm run dev`:
+
+```bash
+VITE_API_BASE_URL=http://localhost:8000
+```
 
 ## Configuration
 
-Edit `ml/config/config.yaml` (or set `SCRIPTIFY_CONFIG_PATH`). Key fields:
+Edit [`ml/config/config.yaml`](ml/config/config.yaml), or set `SCRIPTIFY_CONFIG_PATH` to use another file.
 
-- `paths.raw_data_root` — IAM dataset root (contains `ascii/` and `lineStrokes/`)
-- `paths.processed_data_dir` — where processed `.npy` are saved
-- `paths.outputs_dir` — training runs and checkpoints
-- `dataset.max_stroke_len`, `dataset.max_text_len`, `dataset.alphabet_string`
-- `wandb.enabled`, `wandb.project_name`
+| Setting | Description |
+| --- | --- |
+| `paths.raw_data_root` | IAM dataset root |
+| `paths.processed_data_dir` | Output of the data processing step |
+| `paths.outputs_dir` | Training runs and checkpoints |
+| `dataset.alphabet_string` | Supported characters |
+| `dataset.max_text_len` | Maximum line length, in characters |
+| `model_params` | Network size |
+| `training_params` | Batch sizes, learning rates and number of steps |
 
-## Demo
+## Project structure
 
-- Frontend: https://scriptify.h3nok.dev/
-- Backend: HuggingFace Spaces — https://huggingface.co/spaces/h3nock/scriptify-api
+```
+scriptify/
+├── ml/          Training pipeline (PyTorch)
+├── api/         Inference service (FastAPI)
+└── frontend/    Web app (React, TypeScript)
+```
