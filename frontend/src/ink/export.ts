@@ -112,7 +112,7 @@ export function downloadBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** A readable file name from the written text, e.g. "thank-you-for-everything". */
+/** A readable file name from the written text, e.g. "this-is-not-a-font". */
 export function fileStem(text: string): string {
   const slug = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48);
   return slug || "handwriting";
