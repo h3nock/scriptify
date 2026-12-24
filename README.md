@@ -28,18 +28,26 @@ This repository has the whole project: the PyTorch code that trains the model, t
 
 ## Samples
 
-One setting, called *bias*, controls how carefully the model writes. These are three takes of the same word:
+Ask for the same line twice and you get two different takes:
+
+| First take | Second take |
+| :---: | :---: |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/take-1-dark.svg"><img src="docs/media/take-1-light.svg" alt="“A letter from the sea” in upright, rounded handwriting" width="380"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/take-2-dark.svg"><img src="docs/media/take-2-light.svg" alt="“A letter from the sea” in lighter, slanted handwriting" width="380"></picture> |
+
+One setting, called *bias*, controls how carefully the model writes:
 
 | Loose (0.8) | Natural (1.1) | Neat (5) |
 | :---: | :---: | :---: |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/loose-dark.svg"><img src="docs/media/loose-light.svg" alt="“hello” in loose handwriting" width="240"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/natural-dark.svg"><img src="docs/media/natural-light.svg" alt="“hello” in natural handwriting" width="240"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/neat-dark.svg"><img src="docs/media/neat-light.svg" alt="“hello” in neat handwriting" width="240"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/loose-dark.svg"><img src="docs/media/loose-light.svg" alt="“hello” in loose handwriting" width="244"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/natural-dark.svg"><img src="docs/media/natural-light.svg" alt="“hello” in natural handwriting" width="244"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/neat-dark.svg"><img src="docs/media/neat-light.svg" alt="“hello” in neat handwriting" width="244"></picture> |
+
+These are good takes picked from a few tries. Some takes have a misshapen or missing letter.
 
 ## The web app
 
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/app-dark.png">
-  <img src="docs/media/app-light.png" alt="The Scriptify web app, with “hello” written in blue ink above the text box">
+  <img src="docs/media/app-light.png" alt="The Scriptify web app, with “Meet me by the old bridge” written in blue ink above the text box">
 </picture>
 </p>
 
