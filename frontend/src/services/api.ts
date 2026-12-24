@@ -17,9 +17,9 @@ export class GenerationError extends Error {
 
 function messageForStatus(status: number): string {
   if (status === 422) return "The server couldn’t read that line.";
-  if (status === 503) return "The writing server is busy or still waking up.";
-  if (status >= 500) return "The writing server hit an error.";
-  return "The writing server turned the request down.";
+  if (status === 503) return "The server is busy or waking up.";
+  if (status >= 500) return "The server hit an error.";
+  return "The server turned the request down.";
 }
 
 /**
@@ -54,9 +54,9 @@ export async function generateHandwriting(
     if (error instanceof GenerationError) throw error;
     if (signal.aborted) throw error;
     if (timeout.signal.aborted) {
-      throw new GenerationError("The writing server didn’t answer within 3 minutes.");
+      throw new GenerationError("The server didn’t answer within 3 minutes.");
     }
-    throw new GenerationError("Couldn’t reach the writing server. Check your connection.");
+    throw new GenerationError("Couldn’t reach the server. Check your connection.");
   } finally {
     clearTimeout(timer);
     signal.removeEventListener("abort", abort);

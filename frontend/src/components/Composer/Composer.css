@@ -26,11 +26,14 @@
   box-shadow: var(--shadow);
   font-size: var(--text-sm);
   line-height: 18px;
-  text-wrap: pretty;
+  text-wrap: balance;
   pointer-events: auto;
   animation: rise 0.2s var(--ease-out);
 }
+/* Beside the first line, however many there are. */
 .status svg {
+  align-self: flex-start;
+  margin-top: 1px;
   color: var(--danger);
 }
 .status-action {
@@ -79,27 +82,30 @@
   font-size: 16px;
 }
 .line > input::placeholder {
-  color: var(--text-2);
+  color: var(--text-3);
   opacity: 1;
 }
 .count {
-  color: var(--text-2);
-  font-size: var(--text-sm);
+  color: var(--text-3);
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
 .elapsed {
+  color: var(--text-2);
   font-variant-numeric: tabular-nums;
 }
+/* One line, midway between the card and the bottom of the page. */
 .note {
-  margin: 16px auto 0;
-  max-width: 540px;
-  padding: 0 10px;
-  color: var(--text-2);
+  margin: var(--gutter) 0 0;
+  color: var(--text-3);
   font-size: var(--text-xs);
   line-height: 18px;
   text-align: center;
-  text-wrap: balance;
+}
+/* Text that has to wrap breaks between its phrases first. */
+.phrase {
+  display: inline-block;
 }
 
 .write {

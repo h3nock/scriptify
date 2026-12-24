@@ -34,7 +34,7 @@ export function WidthSlider({ settings, onWidth }: WidthSliderProps) {
   );
 }
 
-/** The last pen width: any width at all. The writing on the page shows the result. */
+/** The last pen width: any width at all. The slider opens at the width in use, and nothing changes until it moves. */
 export default function WidthPicker({ settings, onWidth }: WidthSliderProps) {
   const chosen = settings.pen === "custom";
   return (
@@ -42,7 +42,6 @@ export default function WidthPicker({ settings, onWidth }: WidthSliderProps) {
       label="Custom pen width"
       tip="Any width"
       className="width-picker nibs-inline"
-      onOpen={() => onWidth(settings.customWidth ?? penRatio(settings))}
       trigger={chosen ? <i className="chosen" style={{ height: barHeight(penRatio(settings)) }} /> : <AdjustIcon />}
     >
       <WidthSlider settings={settings} onWidth={onWidth} />

@@ -17,10 +17,10 @@ export type Speed = 0.5 | 1 | 2;
 export interface Settings {
   neatness: Neatness;
   pen: PenWidth | "custom";
-  /** The visitor's own nib width, as a fraction of the line height. Null until they set one, then remembered. */
+  /** The visitor's own nib width, as a fraction of the line height. Used while `pen` is "custom". */
   customWidth: number | null;
   ink: InkName | "custom";
-  /** The visitor's own ink, as "#rrggbb". Null until they pick one, then remembered. */
+  /** The visitor's own ink, as "#rrggbb". Used while `ink` is "custom". */
   customInk: string | null;
   speed: Speed;
   background: Background;

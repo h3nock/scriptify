@@ -53,7 +53,7 @@ function Panel({ picture, settings, theme, onBackground, onDownload }: DownloadM
       </Radios>
       {/* The preview says the rest; only this change of colour needs explaining. */}
       {!background && theme === "dark" && settings.ink !== "custom" && (
-        <p className="hint">Ink downloads dark so it reads on light pages.</p>
+        <p className="hint">Saved in dark ink, for light pages.</p>
       )}
       <div className="formats">
         {FORMATS.map((format) => (

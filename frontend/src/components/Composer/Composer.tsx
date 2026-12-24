@@ -33,14 +33,16 @@ interface ComposerProps {
 function Waiting({ startedAt }: { startedAt: number }) {
   const seconds = useElapsedSeconds(startedAt);
   return (
-    <span>
-      Still writing <span className="elapsed">{seconds}s</span>
-      {seconds >= 60
-        ? " · A server that was asleep takes longer to wake."
-        : seconds >= 8
-          ? " · The server may have been asleep. Waking it takes up to a minute."
-          : null}
-    </span>
+    <>
+      <span>
+        {seconds >= 60
+          ? "The server is still waking up"
+          : seconds >= 8
+            ? "Waking the server can take a minute"
+            : "Still writing"}
+      </span>
+      <span className="elapsed">{seconds}s</span>
+    </>
   );
 }
 
@@ -72,7 +74,8 @@ export default function Composer(props: ComposerProps) {
       <>
         <AlertIcon />
         <span>
-          The pen can’t write {unwritable.map((c) => `“${c}”`).join(", ")}. Use letters, digits and basic punctuation.
+          <span className="phrase">The pen can’t write {unwritable.map((c) => `“${c}”`).join(", ")}.</span>{" "}
+          <span className="phrase">Use letters, digits and basic punctuation.</span>
         </span>
       </>
     );
@@ -205,8 +208,8 @@ export default function Composer(props: ComposerProps) {
       </form>
 
       <p className="note" id={noteId}>
-        I’m hosting this demo on a small, shared server with a single vCPU, so generation can be slow. Lines are limited
-        to {MAX_CHARS} characters for the same reason.
+        <span className="phrase">This demo runs on a small shared server, so it can be slow</span>{" "}
+        <span className="phrase">and lines are limited to {MAX_CHARS} characters.</span>
       </p>
     </div>
   );

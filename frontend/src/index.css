@@ -21,6 +21,8 @@
   --text: #17181c;
   --text-hover: #33363f;
   --text-2: #61656f;
+  /* For words nobody has to act on: as quiet as text can be and still pass 4.5:1 on --bg and --card. */
+  --text-3: #6f737d;
   --danger: #c62f3b;
   --mark: #1e294a;
   --shadow: 0 8px 24px -12px rgb(23 30 56 / 0.16);
@@ -51,6 +53,7 @@
     --text: #eceef2;
     --text-hover: #ffffff;
     --text-2: #9a9fab;
+    --text-3: #7f8490;
     --danger: #f27a83;
     --mark: #f4f5f9;
     --shadow: 0 8px 24px -12px rgb(0 0 0 / 0.6);
@@ -69,6 +72,7 @@
   --text: #eceef2;
   --text-hover: #ffffff;
   --text-2: #9a9fab;
+  --text-3: #7f8490;
   --danger: #f27a83;
   --mark: #f4f5f9;
   --shadow: 0 8px 24px -12px rgb(0 0 0 / 0.6);

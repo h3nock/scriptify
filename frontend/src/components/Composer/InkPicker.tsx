@@ -108,7 +108,7 @@ interface InkPickerProps {
   onColor: (color: string) => void;
 }
 
-/** The last ink swatch: any colour at all, used exactly as picked. */
+/** The last ink swatch: any colour at all, used exactly as picked. Opens at the ink in use, and nothing changes until a pick. */
 export default function InkPicker({ settings, theme, onColor }: InkPickerProps) {
   const chosen = settings.ink === "custom";
   const color = toHex(inkColor(settings, theme));
@@ -117,8 +117,6 @@ export default function InkPicker({ settings, theme, onColor }: InkPickerProps) 
       label={chosen ? `Custom ink, ${color}` : "Custom ink"}
       tip="Any color"
       className="ink-picker"
-      // Goes back to the visitor's own colour, or starts from the ink in use, so the writing never changes by surprise.
-      onOpen={() => onColor(settings.customInk ?? color)}
       trigger={
         <i className={chosen ? "chosen" : "rainbow"} style={chosen ? { background: color } : undefined} />
       }
