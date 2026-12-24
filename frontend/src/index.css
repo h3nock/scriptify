@@ -32,7 +32,7 @@
   --danger: #d1343e;
   --danger-text: #b42530;
   --danger-fill: #fdf0f0;
-  --mark-glyph: #ffffff;
+  --mark: #1e294a;
   --thumb: #ffffff;
   --swatch-edge: rgb(0 0 0 / 0.1);
 
@@ -84,7 +84,7 @@
     --danger: #f0606a;
     --danger-text: #f5848c;
     --danger-fill: #2a1416;
-    --mark-glyph: #0a0a0a;
+    --mark: #f4f5f9;
     --thumb: #1f1f1f;
     --swatch-edge: rgb(255 255 255 / 0.18);
     --artboard: #0a0a0a;
@@ -119,7 +119,7 @@
   --danger: #f0606a;
   --danger-text: #f5848c;
   --danger-fill: #2a1416;
-  --mark-glyph: #0a0a0a;
+  --mark: #f4f5f9;
   --thumb: #1f1f1f;
   --swatch-edge: rgb(255 255 255 / 0.18);
   --artboard: #0a0a0a;
