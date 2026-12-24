@@ -38,6 +38,8 @@ The sampling bias controls how neat the writing is:
 | :---: | :---: | :---: |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/loose-dark.svg"><img src="docs/media/loose-light.svg" alt="“hello” in loose handwriting" width="244"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/natural-dark.svg"><img src="docs/media/natural-light.svg" alt="“hello” in natural handwriting" width="244"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/neat-dark.svg"><img src="docs/media/neat-light.svg" alt="“hello” in neat handwriting" width="244"></picture> |
 
+Letters can occasionally come out malformed.
+
 ## Web app
 
 <p>
@@ -46,12 +48,6 @@ The sampling bias controls how neat the writing is:
   <img src="docs/media/app-light.png" alt="The Scriptify web app, with “Meet me by the old bridge” written in blue ink above the text box">
 </picture>
 </p>
-
-- Ink color, pen width and neatness settings
-- Replay at 0.5×, 1× or 2× speed
-- PNG and SVG export, with a paper or transparent background
-
-The hosted demo runs on a small shared server, so it can be slow, and lines are limited to 30 characters.
 
 ## Model
 
